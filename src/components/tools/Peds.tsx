@@ -1110,11 +1110,11 @@ function PedsBp() {
   const [sex, setSexS] = useState<'m' | 'f'>('m');
   const [sbp, setSbp] = useState(118);
   const [dbp, setDbp] = useState(70);
-  const [pc, setPc] = useState(() => { const s = P.bpScreenValue(10, 'm'); return { s90: s[0], s95: s[0] + 4, d90: s[1], d95: s[1] + 3 }; });
+  const [col, setCol] = useState(3);
   const [symptoms, setSymptoms] = useState(false);
-  const placeholders = (a: number, x: 'm' | 'f') => { const s = P.bpScreenValue(a, x); setPc({ s90: s[0], s95: s[0] + 4, d90: s[1], d95: s[1] + 3 }); };
   const a = Math.round(P.clampN(age, 1, 17));
   const teen = a >= 13;
+  const pc = P.aapPercentiles(a, sex, col);
   const res = P.bpCategory({ age: a, sbp, dbp, ...pc });
   const scr = P.bpScreenValue(a, sex);
   const flagged = sbp >= scr[0] || dbp >= scr[1];
@@ -1125,20 +1125,20 @@ function PedsBp() {
   const emergency = symptoms || (teen ? sbp > 180 || dbp > 120 : sbp > s95 + 30 || dbp > d95 + 30);
   const tone: Tone = emergency || res.cat === 'stage2' ? 'stop' : res.cat === 'stage1' ? 'warn' : res.cat === 'elevated' ? 'info' : 'ok';
   return (
-    <Frame id="peds-bp" title="Pediatric blood pressure (AAP 2017)" sub="Age 1 to under 13: percentiles for age, sex and height (enter the 90th and 95th from AAP Table 4 or 5). Age 13 and over: adult cut-offs. The higher category of SBP and DBP wins." src={['pd-aap2017bp']}>
+    <Frame id="peds-bp" title="Pediatric blood pressure (AAP 2017)" sub="Age 1 to under 13: percentiles for age, sex and height (AAP Tables 4 and 5, built in). Age 13 and over: adult cut-offs. The higher category of SBP and DBP wins." src={['pd-aap2017bp']}>
       <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
         <div className="space-y-2">
-          <Slider label="Age" value={a} min={1} max={17} unit=" y" onChange={(v) => { const n = Math.round(P.clampN(v, 1, 17)); setAgeS(n); placeholders(n, sex); }} />
-          <Segmented label="Sex" value={sex} onChange={(v) => { setSexS(v); placeholders(a, v); }} options={[{ v: 'm', l: 'Boy' }, { v: 'f', l: 'Girl' }]} />
+          <Slider label="Age" value={a} min={1} max={17} unit=" y" onChange={(v) => setAgeS(Math.round(P.clampN(v, 1, 17)))} />
+          <Segmented label="Sex" value={sex} onChange={setSexS} options={[{ v: 'm', l: 'Boy' }, { v: 'f', l: 'Girl' }]} />
           <Slider label="Systolic" value={sbp} min={70} max={200} unit=" mmHg" onChange={setSbp} />
           <Slider label="Diastolic" value={dbp} min={30} max={130} unit=" mmHg" onChange={setDbp} />
           {!teen && (
             <div className="space-y-2 rounded-xl border p-2">
-              <div className="text-xs text-muted-foreground">Percentiles at the child's height centile, from AAP Table {sex === 'm' ? 4 : 5}. Defaults are placeholders (screening value, +4/+3 mmHg): replace them.</div>
-              <Slider label="SBP 90th" value={pc.s90} min={80} max={140} onChange={(v) => setPc((p) => ({ ...p, s90: v }))} />
-              <Slider label="SBP 95th" value={pc.s95} min={80} max={145} onChange={(v) => setPc((p) => ({ ...p, s95: v }))} />
-              <Slider label="DBP 90th" value={pc.d90} min={40} max={95} onChange={(v) => setPc((p) => ({ ...p, d90: v }))} />
-              <Slider label="DBP 95th" value={pc.d95} min={40} max={100} onChange={(v) => setPc((p) => ({ ...p, d95: v }))} />
+              <label className="block text-xs text-muted-foreground" htmlFor="peds-bp-ht">Height percentile (AAP Table {sex === 'm' ? 4 : 5} column)</label>
+              <select id="peds-bp-ht" value={col} onChange={(e) => setCol(Number(e.target.value))} className="w-full rounded-lg border bg-background px-2 py-1 text-sm">
+                {P.BP_HT_PCT.map((h, i) => <option key={h} value={i}>{h}th percentile ({P.aapPercentiles(a, sex, i).heightCm} cm)</option>)}
+              </select>
+              <div className="text-xs text-muted-foreground">At this age, sex and height: 90th {pc.s90}/{pc.d90}, 95th {pc.s95}/{pc.d95} mmHg (stage 2 from 95th + 12).</div>
             </div>
           )}
           <Toggle label="Symptoms (headache, vision change, seizure, chest pain)" on={symptoms} onChange={setSymptoms} />
