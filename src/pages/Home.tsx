@@ -9,7 +9,18 @@ import { Card } from '@/components/ui/Card';
 import { Ring } from '@/components/ui/Ring';
 import { TopicIcon } from '@/components/ui/TopicIcon';
 
-const CHANGED: string[] = [];
+const CHANGED: string[] = [
+  '2025 ACC/AHA ACS guideline: time runs from first medical contact to device, ticagrelor alone after 1 month of DAPT is an option, and GRACE and very-high-risk features set invasive timing.',
+  'Fifth Universal Definition of MI (August 2026): primary, secondary and procedure-related MI replace types 1 to 5; both systems are taught here.',
+  '2026 ACC/AHA dyslipidemia guideline: PREVENT 10-year risk bands and numeric LDL-C goals of <100, <70 and <55 mg/dL.',
+  'ESC 2026 heart failure guideline drops HFmrEF (HFrEF is LVEF <50%); finerenone gained an FDA heart failure label for LVEF 40% or more in July 2025.',
+  '2025 AHA/ACC blood pressure guideline: PREVENT risk decides drug start in stage 1, two drugs in one pill for stage 2, and severe hypertension without organ damage replaces "urgency".',
+  '2026 AHA/ACC acute PE guideline: clinical categories A to E replace massive and submassive; HI-PEITHO (NEJM 2026) tested catheter-directed lysis.',
+  'AF: 2023 ACC/AHA/ACCP/HRS stages and ESC 2024 CHA2DS2-VA without the sex point; ablation can come first in selected patients.',
+  'Endocarditis: 2023 Duke-ISCVID criteria replace modified Duke; clindamycin is no longer used for dental prophylaxis.',
+  'ESC/EACTS 2025 valve guideline sets TAVI at age 70 or more; the 2026 AHA/ACC HCM guideline appeared in December 2026, and aficamten joined mavacamten.',
+  'Children: AHA 2024 Kawasaki update, AHA 2025 PALS doses, and AAP 2017 blood pressure tables built into the calculator.',
+];
 
 export default function Home() {
   const p = useProgress();
