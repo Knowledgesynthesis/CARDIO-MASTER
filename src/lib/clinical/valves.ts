@@ -264,6 +264,48 @@ export function dukeCount(on: Record<string, boolean>, version: '2023' | '2000')
   return { major: majors.size, minor: minors.size };
 }
 
+/* ═══════════════════════════ Organism-directed IE therapy (AHA 2015; ESC 2023 empirical) */
+export type IeBug = 'empiric' | 'vgs' | 'ent' | 'mssa' | 'mrsa' | 'cons';
+export type IeAllergy = 'none' | 'mild' | 'severe';
+export interface IeInput { bug: IeBug; prosthetic: boolean; mic: number; allergy: IeAllergy; crcl: number; healthcare: boolean }
+export interface IeOut { title: string; drugs: string[]; weeks: string; notes: string[]; oral: string }
+export function ieRegimen(x: IeInput): IeOut {
+  const notes: string[] = [];
+  const crcl = clamp(x.crcl, 5, 150);
+  const pv = x.prosthetic;
+  const oralOk = 'Eligible for oral step-down if stable after ≥10 days IV (≥7 after surgery), TEE without abscess, left-sided (POET).';
+  if (x.bug === 'empiric') {
+    if (pv && x.healthcare) return { title: 'Empirical: early PVE or healthcare-associated (ESC 2023, IIb C)', drugs: ['Vancomycin 30 mg/kg/day IV in 2 doses (or daptomycin 10 mg/kg/day)', 'Gentamicin 3 mg/kg/day IV once daily', 'Rifampin 900-1200 mg/day in 2-3 doses (start 3-5 days after vancomycin)'], weeks: 'Until the organism is known', notes: ['Cultures first (3 sets).', 'Narrow as soon as the organism and MIC are known.'], oral: 'Not applicable until the organism is known.' };
+    if (x.healthcare) return { title: 'Empirical: healthcare-associated NVE (ESC 2023)', drugs: ['Vancomycin 30 mg/kg/day IV in 2 doses (or daptomycin 10 mg/kg/day)', 'Gentamicin 3 mg/kg/day IV once daily'], weeks: 'Until the organism is known', notes: ['Covers MRSA and enterococci.', 'Rifampin is added only for prosthetic material.'], oral: 'Not applicable until the organism is known.' };
+    if (x.allergy !== 'none') return { title: 'Empirical: community NVE or late PVE, penicillin allergy (ESC 2023)', drugs: [x.allergy === 'mild' ? 'Cefazolin 6 g/day IV in 3 doses' : 'Vancomycin 30 mg/kg/day IV in 2 doses', 'Gentamicin 3 mg/kg/day IV once daily'], weeks: 'Until the organism is known', notes: ['Cultures first.'], oral: 'Not applicable until the organism is known.' };
+    return { title: 'Empirical: community-acquired NVE or late PVE (ESC 2023, IIa C)', drugs: ['Ampicillin 12 g/day IV in 4-6 doses', 'Ceftriaxone 4 g/day IV in 2 doses (or (flu)cloxacillin 12 g/day + gentamicin 3 mg/kg/day)'], weeks: 'Until the organism is known', notes: ['Covers streptococci, enterococci, MSSA and HACEK.', 'Late PVE = more than 1 year after surgery.'], oral: 'Not applicable until the organism is known.' };
+  }
+  if (x.bug === 'vgs') {
+    const mic = clamp(x.mic, 0.001, 16);
+    if (mic >= 0.5) { const e = ieRegimen({ ...x, bug: 'ent' }); return { ...e, title: 'Penicillin-resistant streptococcus (MIC ≥0.5 mcg/mL): enterococcal regimen', notes: ['MIC ≥0.5 mcg/mL: treat as enterococcal endocarditis (AHA 2015).', ...e.notes] }; }
+    if (x.allergy === 'severe') return { title: 'Streptococcus, severe beta-lactam allergy', drugs: ['Vancomycin 30 mg/kg/24 h IV in 2 doses (trough-guided)'], weeks: pv ? '6 weeks' : '4 weeks', notes: ['Vancomycin only when penicillin and ceftriaxone cannot be used.'], oral: oralOk };
+    if (mic <= 0.12) {
+      const short = !pv && crcl >= 20;
+      if (short) notes.push('Uncomplicated NVE: 2 weeks of penicillin G or ceftriaxone + gentamicin 3 mg/kg/24 h once daily is an option (not with CrCl <20 mL/min, abscess or extracardiac infection).');
+      return { title: `Highly penicillin-susceptible streptococcus (MIC ${round(mic, 3)} ≤0.12 mcg/mL), ${pv ? 'prosthetic' : 'native'} valve`, drugs: [x.allergy === 'mild' ? 'Ceftriaxone 2 g/24 h IV once daily' : 'Penicillin G 12-18 million U/24 h IV (continuous or in 4-6 doses), or ceftriaxone 2 g/24 h', ...(pv ? ['± gentamicin 3 mg/kg/24 h for the first 2 weeks'] : [])], weeks: pv ? '6 weeks' : '4 weeks', notes, oral: oralOk };
+    }
+    return { title: `Relatively penicillin-resistant streptococcus (MIC ${round(mic, 3)}: >0.12 to <0.5), ${pv ? 'prosthetic' : 'native'} valve`, drugs: [x.allergy === 'mild' ? 'Ceftriaxone 2 g/24 h IV' : 'Penicillin G 24 million U/24 h IV', `Gentamicin 3 mg/kg/24 h for the first ${pv ? '6' : '2'} weeks${crcl < 30 ? ' (renal impairment: dose by levels or use ceftriaxone alone)' : ''}`], weeks: pv ? '6 weeks' : '4 weeks', notes, oral: oralOk };
+  }
+  if (x.bug === 'ent') {
+    if (x.allergy === 'severe') return { title: 'Enterococcus faecalis, severe beta-lactam allergy', drugs: ['Vancomycin 30 mg/kg/24 h IV in 2 doses', 'Gentamicin 3 mg/kg/24 h'], weeks: '6 weeks', notes: ['Consider penicillin desensitization: beta-lactam regimens work better.'], oral: oralOk };
+    if (crcl < 50) notes.push(`CrCl ${round(crcl, 0)} mL/min <50: double beta-lactam avoids aminoglycoside nephrotoxicity.`);
+    return { title: `Enterococcus faecalis, ${pv ? 'prosthetic' : 'native'} valve`, drugs: ['Ampicillin 2 g IV every 4 hours', 'Ceftriaxone 2 g IV every 12 hours'], weeks: '6 weeks', notes: [...notes, 'Alternative with good renal function: ampicillin + gentamicin 3 mg/kg/24 h (4-6 weeks).'], oral: oralOk };
+  }
+  if (x.bug === 'mssa' || (x.bug === 'cons' && !pv)) {
+    const base = x.allergy === 'severe' ? 'Vancomycin 30 mg/kg/24 h IV in 2 doses (daptomycin ≥8 mg/kg alternative)' : x.allergy === 'mild' ? 'Cefazolin 6 g/24 h IV in 3 doses' : 'Nafcillin or oxacillin 12 g/24 h IV in 4-6 doses, or cefazolin 6 g/24 h';
+    if (pv) return { title: 'Methicillin-susceptible staphylococcus, prosthetic valve', drugs: [base, 'Rifampin 900 mg/24 h orally or IV in 3 doses', 'Gentamicin 3 mg/kg/24 h for the first 2 weeks'], weeks: '≥6 weeks (gentamicin 2 weeks)', notes: ['Surgery is often needed in staphylococcal PVE.'], oral: oralOk };
+    return { title: `${x.bug === 'cons' ? 'Coagulase-negative staphylococcus' : 'MSSA'}, native valve`, drugs: [base], weeks: '6 weeks', notes: ['No gentamicin for native-valve staphylococcal IE.', 'No rifampin on native valves.', ...(x.bug === 'cons' ? ['Native-valve CoNS: treat by methicillin susceptibility (methicillin-resistant: vancomycin).'] : [])], oral: oralOk };
+  }
+  // MRSA, or CoNS on a prosthetic valve
+  if (pv) return { title: `${x.bug === 'cons' ? 'Coagulase-negative staphylococcus' : 'MRSA'}, prosthetic valve`, drugs: ['Vancomycin 30 mg/kg/24 h IV in 2 doses (trough-guided)', 'Rifampin 900 mg/24 h in 3 doses', 'Gentamicin 3 mg/kg/24 h for the first 2 weeks'], weeks: '≥6 weeks', notes: ['If the CoNS is methicillin-susceptible, use nafcillin, oxacillin or cefazolin in place of vancomycin.'], oral: x.bug === 'cons' ? oralOk : 'MRSA was barely represented in POET: oral step-down is not supported.' };
+  return { title: 'MRSA, native valve', drugs: ['Vancomycin 30 mg/kg/24 h IV in 2 doses (trough-guided)', 'or daptomycin ≥8 mg/kg/dose (2b)'], weeks: '6 weeks', notes: ['No gentamicin, no rifampin on native valves.'], oral: 'MRSA was barely represented in POET: oral step-down is not supported.' };
+}
+
 /* ═══════════════════════════ IE prophylaxis dose (AHA 2021 = ESC 2023) */
 export type ProphyAgent = 'amoxicillin' | 'ampicillin' | 'cefazolin' | 'cephalexin' | 'azithro' | 'doxy';
 export const PROPHY: Record<ProphyAgent, { label: string; adult: number; perKg: number; route: string; allergyOk: boolean }> = {

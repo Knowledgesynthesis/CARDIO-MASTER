@@ -93,7 +93,7 @@ export function emergencyTargets(kind: Emerg, sbp0: number): Milestone[] {
   const s = clamp(sbp0, 120, 280);
   switch (kind) {
     case 'dissection':
-      return [{ t: 0, sbp: s, label: 'Start' }, { t: 0.33, sbp: Math.min(s, 119), label: 'SBP <120 within 20 min' }, { t: 48, sbp: Math.min(s, 115), label: 'Lowest BP that keeps perfusion' }];
+      return [{ t: 0, sbp: s, label: 'Start' }, { t: 1, sbp: Math.min(s, 119), label: 'SBP <120 within 1 h (fast as tolerated)' }, { t: 48, sbp: Math.min(s, 115), label: 'Lowest BP that keeps perfusion' }];
     case 'acs':
     case 'edema':
       return [{ t: 0, sbp: s, label: 'Start' }, { t: 1, sbp: Math.min(s, 139), label: 'SBP <140 in hour 1' }, { t: 48, sbp: Math.min(s, 129), label: 'Then toward <130' }];
@@ -120,10 +120,10 @@ export const pctDrop = (from: number, to: number) => (fin(from) > 0 ? r1(((fin(f
 export const map = (sbp: number, dbp: number) => r1((fin(sbp) + 2 * fin(dbp)) / 3);
 
 /* ───────────── Primary aldosteronism ARR */
-/** 1 ng/dL aldosterone = 27.7 pmol/L (molar-mass arithmetic). */
+/** 1 ng/dL aldosterone = 27.7 pmol/L (Endocrine Society 2025: 10 ng/dL = 277 pmol/L). */
 export const PMOL_PER_NGDL = 27.7;
 export const aldoToNgdl = (v: number, unit: 'ngdl' | 'pmol') => r2(unit === 'pmol' ? fin(v) / PMOL_PER_NGDL : fin(v));
-/** Renin as PRA (ng/mL/h); DRC (mU/L) divided by an assay-specific factor (default 8.2, unconfirmed). */
+/** Renin as PRA (ng/mL/h); DRC (mU/L) divided by 8.2 (Endocrine Society 2025 pairs PRA ≤1 ng/mL/h with DRC ≤8.2 mU/L; assay-specific). */
 export const reninToPra = (v: number, unit: 'pra' | 'drc', factor = 8.2) => r2(unit === 'drc' ? fin(v) / (factor > 0 ? factor : 8.2) : fin(v));
 export function arr(aldoNgdl: number, pra: number) {
   const floored = fin(pra) < 0.1;

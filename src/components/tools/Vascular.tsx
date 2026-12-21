@@ -313,7 +313,7 @@ function AldoScreenTool() {
   const switchA = (u: 'ngdl' | 'pmol') => { if (u !== aUnit) { setAldo(u === 'pmol' ? Math.round(aldo * V.PMOL_PER_NGDL) : Math.round((aldo / V.PMOL_PER_NGDL) * 10) / 10); setAUnit(u); } };
   const switchR = (u: 'pra' | 'drc') => { if (u !== rUnit) { setRenin(u === 'drc' ? Math.round(renin * 8.2 * 10) / 10 : Math.round((renin / 8.2) * 100) / 100); setRUnit(u); } };
   return (
-    <Frame id="aldo-screen" title="Screen for primary aldosteronism" sub="Who to test (2025 AHA/ACC; Endocrine Society 2025) and how to read the aldosterone-to-renin ratio across units" src={['vs-bp2025-cases', 'vs-bp2025-review', 'vs-endo2025', 'vs-arr-criteria']}>
+    <Frame id="aldo-screen" title="Screen for primary aldosteronism" sub="Who to test (2025 AHA/ACC; Endocrine Society 2025) and how to read the aldosterone-to-renin ratio across units" src={['vs-bp2025-cases', 'vs-bp2025-review', 'vs-endo2025', 'vs-endo2025-fig', 'vs-arr-criteria']}>
       <div className="grid gap-1.5 sm:grid-cols-2">{PA_WHO.map((w) => <Check key={w.k} label={w.l} on={!!who[w.k]} onChange={(v) => setWho((o) => ({ ...o, [w.k]: v }))} />)}</div>
       <div className="mt-2">
         <Verdict tone={class1 ? 'warn' : who.stage2 ? 'info' : 'info'} title={class1 ? 'Screen: 2025 AHA/ACC class 1 indication' : who.stage2 ? 'Screening may be considered (stage 2 hypertension)' : 'No specific indication ticked'}>
@@ -325,7 +325,7 @@ function AldoScreenTool() {
           <Segmented label="Aldosterone unit" value={aUnit} onChange={switchA} options={[{ v: 'ngdl', l: 'ng/dL' }, { v: 'pmol', l: 'pmol/L' }]} />
           <Slider label="Plasma aldosterone" value={aldo} min={0} max={aUnit === 'ngdl' ? 60 : 1660} step={aUnit === 'ngdl' ? 0.5 : 10} unit={aUnit === 'ngdl' ? ' ng/dL' : ' pmol/L'} onChange={setAldo} />
           <Segmented label="Renin assay" value={rUnit} onChange={switchR} options={[{ v: 'pra', l: 'Activity, ng/mL/h' }, { v: 'drc', l: 'Concentration, mU/L' }]} />
-          <Slider label="Renin" value={renin} min={0} max={rUnit === 'pra' ? 5 : 40} step={rUnit === 'pra' ? 0.05 : 0.5} unit={rUnit === 'pra' ? ' ng/mL/h' : ' mU/L'} onChange={setRenin} hint={rUnit === 'drc' ? 'Converted at 8.2 mU/L per ng/mL/h: assay-specific, use your lab’s factor' : undefined} />
+          <Slider label="Renin" value={renin} min={0} max={rUnit === 'pra' ? 5 : 40} step={rUnit === 'pra' ? 0.05 : 0.5} unit={rUnit === 'pra' ? ' ng/mL/h' : ' mU/L'} onChange={setRenin} hint={rUnit === 'drc' ? 'Converted at 8.2 mU/L per ng/mL/h (the Endocrine Society pairs PRA ≤1 with DRC ≤8.2); assay-specific' : undefined} />
         </div>
         <div className="space-y-2">
           <div className="grid grid-cols-3 gap-2">
@@ -340,7 +340,7 @@ function AldoScreenTool() {
       </div>
       <div className="mt-3" aria-live="polite">
         <Verdict tone={res.positive ? 'stop' : 'ok'} title={res.positive ? `ARR ${res.ratio} with aldosterone ${aNg.toFixed(1)} ng/dL and suppressed renin: screen positive` : `ARR ${res.ratio}: screen negative by the common cutoff`}>
-          <p>Common rule: ARR ≥30 (ng/dL per ng/mL/h) with aldosterone ≥10 ng/dL and PRA &lt;1 ng/mL/h. Cutoffs range from ≥20 (permissive) to ≥40 with aldosterone ≥20 (conservative); the Endocrine Society 2025 example is aldosterone ≥10 with ARR &gt;20.{res.floored ? ' Renin below 0.1 was floored at 0.1 to avoid an inflated ratio.' : ''}</p>
+          <p>Common rule: ARR ≥30 (ng/dL per ng/mL/h) with aldosterone ≥10 ng/dL and PRA &lt;1 ng/mL/h. Cutoffs range from ≥20 (permissive) to ≥40 with aldosterone ≥20 (conservative); Endocrine Society 2025: aldosterone &gt;10 ng/dL (immunoassay; &gt;7.5 by LC-MS/MS) with PRA ≤1 ng/mL/h or DRC ≤8.2 mU/L, ARR &gt;20 (&gt;16 by LC-MS/MS).{res.floored ? ' Renin below 0.1 was floored at 0.1 to avoid an inflated ratio.' : ''}</p>
           {res.positive && <p className="mt-1">Next: suppression testing (for example seated saline infusion) unless the picture is unequivocal, then CT of the adrenals and adrenal vein sampling if surgery is an option. Unilateral disease: laparoscopic adrenalectomy; bilateral: MRA.</p>}
           {mra && <p className="mt-1">MRA raises renin and can mask PA: AHA/ACC sources advise holding ≥4 weeks before testing; the Endocrine Society 2025 advises not stopping it when that is unsafe; a still-suppressed renin on an MRA keeps the result interpretable.</p>}
           {bb && <p className="mt-1">Beta-blockers and central agonists suppress renin: false positives possible.</p>}

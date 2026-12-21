@@ -372,7 +372,7 @@ export const BLOCK_LIST: { id: BlockId; name: string; level: string; clues: stri
   { id: 'mobitz2', name: 'Second-degree Mobitz II', level: 'His-Purkinje (infranodal)', clues: ['Constant PR before and after the dropped beat', 'Sudden non-conducted P', 'Often with bundle branch block; pacing indicated'] },
   { id: 'twoToOne', name: '2:1 AV block', level: 'Node or infranodal: cannot tell from one strip', clues: ['Every other P conducts', 'No two consecutive conducted PR to compare', 'Narrow QRS with long PR favours the node; wide QRS favours infranodal'] },
   { id: 'highGrade', name: 'High-grade (advanced) AV block', level: 'Usually infranodal', clues: ['Two or more consecutive P waves at a constant rate fail to conduct', 'Some P waves still conduct, with a fixed PR', 'Permanent pacing if not reversible'] },
-  { id: 'chbJ', name: 'Third-degree (complete) AV block, junctional escape', level: 'AV node', clues: ['P and QRS independent, atrial rate faster than ventricular', 'Narrow escape 40-60 /min', 'PR varies at random; RR regular'] },
+  { id: 'chbJ', name: 'Third-degree (complete) AV block, junctional escape', level: 'AV node', clues: ['P and QRS independent, atrial rate faster than ventricular', 'Narrow junctional escape, about 35-50 /min', 'PR varies at random; RR regular'] },
   { id: 'chbV', name: 'Third-degree (complete) AV block, ventricular escape', level: 'His-Purkinje', clues: ['P and QRS independent', 'Wide escape 20-40 /min', 'Unreliable escape: pace now'] },
 ];
 
