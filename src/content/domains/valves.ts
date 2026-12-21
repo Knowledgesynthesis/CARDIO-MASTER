@@ -218,7 +218,7 @@ const questions: Question[] = [
   {
     id: 'valve-disease-4', topic: 'valve-disease',
     stem: 'A 58-year-old runner has no symptoms. Echo: flail posterior mitral leaflet, EROA 0.50 cm², RVol 75 mL, LVEF 58%, LVESD 38 mm. What is recommended?',
-    choices: ['Echo surveillance every 6-12 months', 'Mitral valve surgery, repair preferred', 'TEER because he has no symptoms', 'ACE inhibitor to reduce afterload', 'Exercise echo before any decision'],
+    choices: ['Echo surveillance every 6-12 months', 'Mitral surgery, repair preferred', 'TEER because he has no symptoms', 'ACE inhibitor to reduce afterload', 'Exercise echo before any decision'],
     answer: 1,
     why: 'Severe primary MR (EROA ≥0.40 cm², RVol ≥60 mL) with LVEF ≤60% is stage C2, a Class 1 indication for mitral surgery even without symptoms, and repair of a posterior leaflet is preferred. Surveillance would wait past the point of LV damage. TEER is reserved for symptomatic patients at high or prohibitive surgical risk, and vasodilators do not delay surgery in primary MR.',
     src: ['vl-aha-slides'],
@@ -242,7 +242,7 @@ const questions: Question[] = [
   {
     id: 'valve-disease-7', topic: 'valve-disease',
     stem: 'A 40-year-old man with a bileaflet mechanical aortic valve finds INR monitoring difficult and asks to switch to apixaban. What do you advise?',
-    choices: ['Not recommended: DOACs caused harm here', 'Switch, as apixaban matched warfarin', 'Switch to dabigatran 150 mg twice daily', 'Switch only if CrCl is above 50 mL/min', 'Use apixaban plus aspirin 81 mg'],
+    choices: ['Not recommended: DOACs caused harm here', 'Switch to apixaban; it matched warfarin in trials', 'Switch to dabigatran 150 mg twice daily', 'Switch only if CrCl is above 50 mL/min', 'Use apixaban plus aspirin 81 mg'],
     answer: 0,
     why: 'DOACs are contraindicated (Class 3: Harm) with mechanical valves. RE-ALIGN (dabigatran) stopped early with more strokes and bleeding, and PROACT Xa (apixaban in On-X aortic valves) favoured warfarin. Home INR testing is a better answer to monitoring burden. Renal function and adding aspirin do not change this.',
     src: ['vl-acc-simple', 'vl-realign', 'vl-vka2023'],
@@ -250,7 +250,7 @@ const questions: Question[] = [
   {
     id: 'valve-disease-8', topic: 'valve-disease',
     stem: 'A 68-year-old with ischaemic cardiomyopathy is NYHA III on maximally tolerated GDMT and CRT. Echo: LVEF 32%, LVESD 55 mm, severe secondary MR (EROA 0.45 cm²), PASP 45 mmHg. Surgical risk is high. What is the best next step?',
-    choices: ['Add a second loop diuretic', 'Transcatheter edge-to-edge repair', 'Surgical mitral valve replacement', 'Refer for hospice care only', 'Repeat echo in 12 months'],
+    choices: ['Add a second loop diuretic', 'Transcatheter edge-to-edge repair', 'Surgical mitral valve replacement now', 'Refer for hospice care only', 'Repeat echo in 12 months'],
     answer: 1,
     why: 'He matches COAPT: LVEF 20-50%, LVESD ≤70 mm, PASP ≤70 mmHg, severe MR and persistent symptoms on GDMT. TEER is 2a in ACC/AHA 2020 and Class I in ESC 2025 for such patients; COAPT cut HF hospitalization and death. Surgery at high risk is not favoured, and more diuretic or surveillance leaves a treatable lesion.',
     src: ['vl-acc-simple', 'vl-coapt', 'vl-esc2025'],
@@ -258,7 +258,7 @@ const questions: Question[] = [
   {
     id: 'valve-disease-9', topic: 'valve-disease',
     stem: 'A 19-year-old with a septal thickness of 21 mm has exertional dyspnoea. Resting peak LVOT gradient is 20 mmHg. What should be done next to assess obstruction?',
-    choices: ['Start a cardiac myosin inhibitor now', 'Diagnose non-obstructive HCM and stop', 'Order alcohol septal ablation', 'Echo with Valsalva, standing or exercise', 'Start nifedipine for afterload'],
+    choices: ['Start a cardiac myosin inhibitor now', 'Diagnose non-obstructive HCM and stop', 'Order alcohol septal ablation', 'Echo with Valsalva, standing or exercise', 'Start nifedipine to lower afterload and gradient'],
     answer: 3,
     why: 'When the resting gradient is <50 mmHg in a symptomatic patient, the 2024 HCM guideline recommends provocation (Valsalva, standing, exercise echo) to find a gradient ≥50 mmHg. Labelling the disease non-obstructive would miss latent obstruction. Septal reduction and myosin inhibitors come after obstruction is shown and first-line drugs fail; dihydropyridines worsen the gradient.',
     src: ['vl-hcm2024', 'vl-hcm-slides'],
@@ -306,7 +306,7 @@ const questions: Question[] = [
   {
     id: 'endocarditis-5', topic: 'endocarditis',
     stem: 'A 79-year-old with CrCl 38 mL/min has native aortic valve IE caused by Enterococcus faecalis (ampicillin-susceptible, high-level gentamicin resistant). What is the best regimen?',
-    choices: ['Vancomycin alone for 4 weeks', 'Ampicillin plus gentamicin for 6 weeks', 'Ceftriaxone alone for 6 weeks', 'Daptomycin plus rifampin for 4 weeks', 'Ampicillin plus ceftriaxone for 6 weeks'],
+    choices: ['Vancomycin alone for 4 weeks', 'Ampicillin plus gentamicin for 4-6 weeks', 'Ceftriaxone alone for 6 weeks', 'Daptomycin plus rifampin for 4 weeks', 'Ampicillin plus ceftriaxone for 6 weeks'],
     answer: 4,
     why: 'Ampicillin 2 g every 4 h plus ceftriaxone 2 g every 12 h for 6 weeks gives beta-lactam synergy without aminoglycoside toxicity, and is preferred with CrCl <50 mL/min or gentamicin resistance. Enterococci are intrinsically resistant to cephalosporins alone, and gentamicin cannot provide synergy here.',
     src: ['vl-aha2015ie'],
@@ -330,7 +330,7 @@ const questions: Question[] = [
   {
     id: 'endocarditis-8', topic: 'endocarditis',
     stem: 'A 52-year-old with S. aureus IE develops acute severe aortic regurgitation from leaflet perforation, refractory pulmonary oedema and BP 82/50 mmHg on norepinephrine. When should surgery be done (ESC 2023)?',
-    choices: ['Emergency surgery within 24 hours', 'Urgent surgery within 3-5 days', 'After 2 weeks of antibiotics', 'After the cultures turn negative', 'Only if an abscess develops'],
+    choices: ['Emergency surgery within 24 hours', 'Urgent surgery within 3-5 days', 'After 2 weeks of IV antibiotic therapy', 'After the cultures turn negative', 'Only if an abscess develops'],
     answer: 0,
     why: 'Refractory pulmonary oedema or cardiogenic shock from valve dysfunction is the indication for emergency surgery (<24 h). Urgent (3-5 days) timing is for heart failure without shock and for uncontrolled infection. Waiting for sterile cultures or a set antibiotic duration increases mortality here.',
     src: ['vl-esc2023-rev', 'vl-esc2023ie'],
@@ -346,7 +346,7 @@ const questions: Question[] = [
   {
     id: 'endocarditis-10', topic: 'endocarditis',
     stem: 'Five patients are booked for dental scaling with gingival manipulation. Who should receive antibiotic prophylaxis (AHA 2021)?',
-    choices: ['Mitral valve prolapse with moderate MR', 'Bicuspid aortic valve, no surgery', 'Hypertrophic obstructive cardiomyopathy', 'Coronary stents placed 4 months ago', 'Transcatheter aortic valve implanted last year'],
+    choices: ['Mitral valve prolapse with moderate MR', 'Bicuspid aortic valve, no surgery', 'Hypertrophic obstructive cardiomyopathy', 'Coronary stents placed 4 months ago', 'TAVI performed last year'],
     answer: 4,
     why: 'Prophylaxis is limited to the highest-risk conditions, which include any prosthetic valve, transcatheter valves among them. Native valve disease such as prolapse with MR, a bicuspid valve or HCM raises IE risk (and counts as a Duke predisposition) but is not on the prophylaxis list. Coronary stents are not an indication.',
     src: ['vl-aha2021', 'vl-aha-wallet'],

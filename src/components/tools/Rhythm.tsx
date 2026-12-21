@@ -6,6 +6,7 @@ import { Tree, type TreeNode } from './Kit';
 import { CalPulse, Chips, StripView, TwelveLeadView, BeatRow } from './Ecg';
 import { Slider, Toggle, Segmented, Verdict } from '@/components/ui/Controls';
 import { Button } from '@/components/ui/Button';
+import { Plot } from '@/components/ui/Plot';
 import { cn } from '@/lib/utils';
 import * as E from '@/lib/clinical/ecg';
 import * as R from '@/lib/clinical/rhythm';
@@ -591,6 +592,363 @@ function PacemakerSim() {
   );
 }
 
+/* ═══════════════════════════ af 1. stroke-bleed */
+
+type Sex = 'm' | 'f';
+interface StrokePreset { l: string; sex: Sex; age: number; chf: boolean; htn: boolean; dm: boolean; stroke: boolean; vascular: boolean; bleed: Partial<R.BleedItems> }
+const STROKE_PRESETS: StrokePreset[] = [
+  { l: 'Woman 68, no other risk', sex: 'f', age: 68, chf: false, htn: false, dm: false, stroke: false, vascular: false, bleed: {} },
+  { l: 'Man 72, HTN, DM, on NSAID', sex: 'm', age: 72, chf: false, htn: true, dm: true, stroke: false, vascular: false, bleed: { htn: true, drugs: true } },
+  { l: 'Woman 81, prior stroke, HF', sex: 'f', age: 81, chf: true, htn: true, dm: false, stroke: true, vascular: true, bleed: { renal: true } },
+  { l: 'Man 45, no risk factors', sex: 'm', age: 45, chf: false, htn: false, dm: false, stroke: false, vascular: false, bleed: {} },
+];
+const NO_BLEED: R.BleedItems = { htn: false, renal: false, liver: false, stroke: false, bleeding: false, labileInr: false, elderly: false, drugs: false, alcohol: false };
+
+function ScoreTable({ items, total, title }: { items: [string, number, ...unknown[]][]; total: number; title: string }) {
+  return (
+    <div className="min-w-0 rounded-xl border">
+      <div className="flex items-center justify-between border-b px-3 py-2 text-sm font-semibold"><span>{title}</span><span className="tabular-nums text-lg">{total}</span></div>
+      <ul className="divide-y text-sm">
+        {items.map(([l, p]) => (
+          <li key={l} className={cn('flex items-center justify-between gap-2 px-3 py-1.5', p === 0 && 'text-muted-foreground')}>
+            <span>{l}</span><span className="tabular-nums font-semibold">{p ? `+${p}` : '0'}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Bar chart of untreated stroke rate by CHA2DS2-VASc (Olesen 2012), with the 1%/y and 2%/y lines. */
+function StrokeBars({ score }: { score: number }) {
+  const keys = [0, 1, 2, 3, 4];
+  return (
+    <Plot w={360} h={190} x={[-0.6, 4.6]} y={[0, 9]} xTicks={keys} yTicks={[0, 2, 4, 6, 8]} xLabel="CHA2DS2-VASc score" yLabel="per 100 person-years" title="Untreated stroke or thromboembolism rate by CHA2DS2-VASc (Olesen 2012)">
+      {(sx, sy) => (
+        <g>
+          {keys.map((k) => {
+            const r = R.OLESEN_RATE[k];
+            const on = Math.min(score, 4) === k;
+            return (
+              <g key={k}>
+                <rect x={sx(k) - 18} y={sy(r)} width={36} height={sy(0) - sy(r)} rx={3} fill={on ? 'hsl(255 70% 58%)' : 'hsl(255 30% 60% / .35)'} />
+                <text x={sx(k)} y={sy(r) - 4} fontSize={10} textAnchor="middle" fill="currentColor" className="text-foreground">{r}</text>
+              </g>
+            );
+          })}
+          {[1, 2].map((v) => <g key={v}><line x1={sx(-0.6)} x2={sx(4.6)} y1={sy(v)} y2={sy(v)} stroke={v === 2 ? RED : AMBER} strokeDasharray="4 3" /><text x={sx(4.55)} y={sy(v) - 3} fontSize={9} textAnchor="end" fill={v === 2 ? RED : AMBER}>{v}%/y</text></g>)}
+        </g>
+      )}
+    </Plot>
+  );
+}
+
+function StrokeBleed() {
+  const [sex, setSex] = useState<Sex>('f');
+  const [age, setAge] = useState(68);
+  const [f, setF] = useState({ chf: false, htn: false, dm: false, stroke: false, vascular: false });
+  const [b, setB] = useState<R.BleedItems>(NO_BLEED);
+  const female = sex === 'f';
+  const s: R.StrokeItems = { ...f, age, female };
+  const vasc = R.cha2ds2vasc(s);
+  const va = R.cha2ds2va(s);
+  const acc = R.accAhaOac(vasc.total, female);
+  const esc = R.escOac(va.total);
+  const bleed = R.hasBled({ ...b, elderly: age > 65, stroke: f.stroke });
+  const rate = R.strokeRate(vasc.total);
+  const load = (p: StrokePreset) => { setSex(p.sex); setAge(p.age); setF({ chf: p.chf, htn: p.htn, dm: p.dm, stroke: p.stroke, vascular: p.vascular }); setB({ ...NO_BLEED, ...p.bleed }); };
+  const tog = (k: keyof typeof f, label: string, hint?: string) => <Toggle key={k} label={label} hint={hint} on={f[k]} onChange={(v) => setF((o) => ({ ...o, [k]: v }))} />;
+  const btog = (k: keyof R.BleedItems, label: string) => <Toggle key={k} label={label} on={b[k]} onChange={(v) => setB((o) => ({ ...o, [k]: v }))} />;
+  return (
+    <Frame id="stroke-bleed" title="Stroke and bleeding risk: CHA2DS2-VASc, CHA2DS2-VA, HAS-BLED" sub="Set the patient once. Both stroke scores update side by side with what ACC/AHA 2023 and ESC 2024 each recommend; HAS-BLED lists the bleeding risks you can change." src={['rh-lip-2010', 'rh-olesen', 'rh-pisters', 'rh-acc-af-2023', 'rh-esc-af-2024']}>
+      <div className="space-y-3">
+        <Chips items={STROKE_PRESETS.map((p, i) => ({ v: String(i), l: p.l }))} onPick={(v) => load(STROKE_PRESETS[Number(v)])} label="Example patients" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Segmented value={sex} onChange={setSex} options={[{ v: 'f', l: 'Female' }, { v: 'm', l: 'Male' }]} label="Sex" />
+          <Slider label="Age" value={age} min={18} max={100} unit=" y" onChange={setAge} />
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {tog('chf', 'Heart failure or LV dysfunction', 'C: 1 point')}
+          {tog('htn', 'Hypertension', 'H: 1 point')}
+          {tog('dm', 'Diabetes', 'D: 1 point')}
+          {tog('stroke', 'Prior stroke, TIA or thromboembolism', 'S2: 2 points (also HAS-BLED S)')}
+          {tog('vascular', 'Vascular disease: prior MI, PAD, aortic plaque', 'V: 1 point')}
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <ScoreTable title="CHA2DS2-VASc (ACC/AHA 2023)" items={vasc.items} total={vasc.total} />
+          <ScoreTable title="CHA2DS2-VA (ESC 2024)" items={va.items} total={va.total} />
+        </div>
+        <div className="grid gap-3 md:grid-cols-2" aria-live="polite">
+          <Verdict tone={acc.tone} title={`ACC/AHA 2023: ${acc.cls === 'none' ? 'no anticoagulation' : `Class ${acc.cls}`}`}><p>{acc.text}</p></Verdict>
+          <Verdict tone={esc.tone} title={`ESC 2024: ${esc.cls === 'none' ? 'no anticoagulation' : `Class ${esc.cls}`}`}><p>{esc.text}</p></Verdict>
+        </div>
+        {female && vasc.total !== va.total && acc.level === esc.level && <p className="text-sm text-muted-foreground">Same decision, different arithmetic: ACC/AHA keeps the sex point but raises the threshold for women by one; ESC removes the point.</p>}
+        <div className="grid items-start gap-3 md:grid-cols-[1fr_200px]">
+          <StrokeBars score={vasc.total} />
+          <div className="space-y-2">
+            <Stat label="Untreated stroke/TE rate" value={Number.isFinite(rate) ? `${rate} /100 py` : 'above table'} />
+            <p className="text-xs text-muted-foreground">Olesen 2012 (Danish cohort, CHADS2 0-1, no anticoagulation) reports scores 0-4 only. ACC/AHA: low about &lt; 1%/y, intermediate 1-2%/y, high &gt; 2%/y; scores can over- or underestimate risk in a given population.</p>
+          </div>
+        </div>
+        <div className="space-y-2 border-t pt-3">
+          <h4 className="font-semibold">HAS-BLED</h4>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {btog('htn', 'Uncontrolled hypertension, SBP > 160 mmHg')}
+            {btog('renal', 'Abnormal renal function')}
+            {btog('liver', 'Abnormal liver function')}
+            {btog('bleeding', 'Prior major bleeding or predisposition')}
+            {btog('labileInr', 'Labile INR (on warfarin)')}
+            {btog('drugs', 'Antiplatelet or NSAID')}
+            {btog('alcohol', 'Alcohol >= 8 drinks/week')}
+          </div>
+          <p className="text-xs text-muted-foreground">E (age &gt; 65 y) and S (prior stroke) are taken from the patient above.</p>
+          <div className="grid gap-3 md:grid-cols-[1fr_1fr]">
+            <ScoreTable title="HAS-BLED" items={bleed.items} total={bleed.total} />
+            <div className="space-y-2">
+              <Stat label="Major bleeding (Pisters 2010 derivation)" value={`${R.bleedRate(bleed.total)} /100 patient-years`} tone={bleed.total >= 3 ? RED : undefined} />
+              <Verdict tone={bleed.total >= 3 ? 'warn' : 'info'} title={bleed.total >= 3 ? `HAS-BLED ${bleed.total}: high bleeding risk, not a veto` : `HAS-BLED ${bleed.total}`}>
+                <p>Use the score to find and fix bleeding risks and to plan closer follow-up. ACC/AHA 2023: bleeding scores should not be used alone to decide anticoagulation (3: No Benefit).</p>
+                {bleed.modifiable.length > 0 ? <><p className="mt-1 font-medium">Modifiable now:</p><ul className="list-disc pl-5">{bleed.modifiable.map((m) => <li key={m}>{m}</li>)}</ul></> : <p className="mt-1">No modifiable item ticked.</p>}
+              </Verdict>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ═══════════════════════════ af 2. doac-dose */
+
+const DOACS: { v: R.Doac; l: string }[] = [{ v: 'apixaban', l: 'Apixaban' }, { v: 'rivaroxaban', l: 'Rivaroxaban' }, { v: 'dabigatran', l: 'Dabigatran' }, { v: 'edoxaban', l: 'Edoxaban' }];
+const DOAC_PRESETS: { l: string; v: Omit<R.DoacIn, 'drug'> }[] = [
+  { l: '82 y woman, 58 kg, SCr 1.1', v: { age: 82, weightKg: 58, scr: 1.1, female: true, dialysis: false, pgpCyp3a4Strong: false, dronedaroneOrKeto: false } },
+  { l: '44 y man, 92 kg, SCr 0.8', v: { age: 44, weightKg: 92, scr: 0.8, female: false, dialysis: false, pgpCyp3a4Strong: false, dronedaroneOrKeto: false } },
+  { l: '78 y woman, 55 kg, SCr 1.3', v: { age: 78, weightKg: 55, scr: 1.3, female: true, dialysis: false, pgpCyp3a4Strong: false, dronedaroneOrKeto: false } },
+  { l: '70 y man on hemodialysis', v: { age: 70, weightKg: 75, scr: 6, female: false, dialysis: true, pgpCyp3a4Strong: false, dronedaroneOrKeto: false } },
+];
+
+/** CrCl on a band with the label cut-offs. */
+function CrclBand({ crcl }: { crcl: number }) {
+  const W = 360, x = (v: number) => 10 + (Math.min(Math.max(v, 0), 150) / 150) * (W - 20);
+  const cuts: [number, string][] = [[15, '15'], [30, '30'], [50, '50'], [95, '95']];
+  return (
+    <svg viewBox={`0 0 ${W} 54`} className="h-auto w-full" role="img" aria-label={`Creatinine clearance ${f0(crcl)} mL/min on the DOAC label cut-offs`}>
+      <rect x={10} y={18} width={W - 20} height={10} rx={5} fill="hsl(255 30% 60% / .25)" />
+      {cuts.map(([v, l]) => <g key={l} className="text-muted-foreground"><line x1={x(v)} x2={x(v)} y1={14} y2={32} stroke="currentColor" /><text x={x(v)} y={44} fontSize={10} textAnchor="middle" fill="currentColor">{l}</text></g>)}
+      <text x={W - 10} y={44} fontSize={10} textAnchor="end" fill="currentColor" className="text-muted-foreground">150+</text>
+      <circle cx={x(crcl)} cy={23} r={6} fill="hsl(255 70% 58%)" />
+      <text x={x(crcl)} y={10} fontSize={10} textAnchor="middle" fontWeight={600} fill="hsl(255 70% 58%)">{f0(crcl)} mL/min</text>
+    </svg>
+  );
+}
+
+function DoacDose() {
+  const [drug, setDrug] = useState<R.Doac>('apixaban');
+  const [v, setV] = useState<Omit<R.DoacIn, 'drug'>>(DOAC_PRESETS[0].v);
+  const [valve, setValve] = useState(false);
+  const set = <K extends keyof typeof v>(k: K, val: (typeof v)[K]) => setV((o) => ({ ...o, [k]: val }));
+  const out = R.doacDose({ drug, ...v });
+  const all = DOACS.map((d) => ({ d, r: R.doacDose({ drug: d.v, ...v }) }));
+  const a = Math.round(v.age), w = Math.round(v.weightKg);
+  return (
+    <Frame id="doac-dose" title="DOAC dose by the label" sub="Cockcroft-Gault with actual body weight, as the US labels specify, then each drug's own rule. The criterion that fired is named." src={['rh-apixaban-label', 'rh-rivaroxaban-label', 'rh-dabigatran-label', 'rh-edoxaban-label', 'rh-esc-af-2024']}>
+      <div className="space-y-3">
+        <Chips items={DOAC_PRESETS.map((p, i) => ({ v: String(i), l: p.l }))} onPick={(k) => setV(DOAC_PRESETS[Number(k)].v)} label="Example patients" />
+        <Segmented value={drug} onChange={setDrug} options={DOACS} label="Drug" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Slider label="Age" value={v.age} min={18} max={100} unit=" y" onChange={(x) => set('age', x)} />
+          <Slider label="Weight" value={v.weightKg} min={35} max={160} unit=" kg" onChange={(x) => set('weightKg', x)} />
+          <Slider label="Serum creatinine" value={v.scr} min={0.4} max={8} step={0.1} unit=" mg/dL" onChange={(x) => set('scr', Math.round(x * 10) / 10)} hint={`= ${f0(v.scr * 88.4)} µmol/L`} />
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Toggle label="Female" on={v.female} onChange={(x) => set('female', x)} hint="× 0.85 in Cockcroft-Gault" />
+          <Toggle label="End-stage kidney disease on hemodialysis" on={v.dialysis} onChange={(x) => set('dialysis', x)} />
+          <Toggle label="Combined strong CYP3A4 + P-gp inhibitor" on={v.pgpCyp3a4Strong} onChange={(x) => set('pgpCyp3a4Strong', x)} hint="Ketoconazole, itraconazole, ritonavir (apixaban rule)" />
+          <Toggle label="Dronedarone or systemic ketoconazole (P-gp)" on={v.dronedaroneOrKeto} onChange={(x) => set('dronedaroneOrKeto', x)} hint="Dabigatran rule" />
+          <Toggle label="Mechanical heart valve or moderate-severe mitral stenosis" on={valve} onChange={setValve} />
+        </div>
+        <div className="rounded-xl bg-muted/60 p-3 text-sm">
+          <div className="font-medium">Cockcroft-Gault</div>
+          <div className="tabular-nums">CrCl = (140 − {a}) × {w}{v.female ? ' × 0.85' : ''} / (72 × {v.scr.toFixed(1)}) = <b>{f0(out.crcl)} mL/min</b></div>
+          <CrclBand crcl={out.crcl} />
+        </div>
+        {valve ? (
+          <Verdict tone="stop" title="No DOAC: warfarin, INR 2.0-3.0">
+            <p>DOACs are not for mechanical heart valves or moderate-severe mitral stenosis; ACC/AHA 2023 and ESC 2024 keep warfarin for these patients.</p>
+          </Verdict>
+        ) : (
+          <Verdict tone={out.tone} title={`${DOACS.find((d) => d.v === drug)?.l}: ${out.dose}`}>
+            <ul className="list-disc pl-5">{out.why.map((x) => <li key={x}>{x}</li>)}</ul>
+          </Verdict>
+        )}
+        <div className="min-w-0 overflow-x-auto">
+          <table className="w-full text-sm">
+            <caption className="mb-1 text-left text-xs text-muted-foreground">The same patient on each DOAC</caption>
+            <thead><tr className="border-b text-left"><th className="py-1 pr-2">Drug</th><th className="py-1 pr-2">Label dose</th></tr></thead>
+            <tbody>
+              {all.map(({ d, r }) => (
+                <tr key={d.v} className={cn('border-b', d.v === drug && 'bg-primary/5')}>
+                  <td className="py-1 pr-2 font-medium">{d.l}</td>
+                  <td className="py-1 pr-2" style={{ color: r.tone === 'stop' ? RED : r.tone === 'warn' ? AMBER : undefined }}>{valve ? 'not for valve AF' : r.dose}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-muted-foreground">ESC 2024: a reduced DOAC dose is not recommended unless the drug-specific criteria are met (III, B). The labels use Cockcroft-Gault, not eGFR.</p>
+      </div>
+    </Frame>
+  );
+}
+
+/* ═══════════════════════════ af 3. af-rate-sim */
+
+const RATE_DRUGS: { v: R.RateDrug; l: string; dose: string }[] = [
+  { v: 'none', l: 'No drug', dose: '' },
+  { v: 'betablocker', l: 'Beta-blocker', dose: 'Metoprolol 2.5-5 mg IV over 2 min, repeat every 10 min up to 3 doses; any LVEF (cautious when decompensated).' },
+  { v: 'diltiazem', l: 'Diltiazem', dose: 'Diltiazem 0.25 mg/kg IV over 2 min, then 5-15 mg/h; only if LVEF > 40%.' },
+  { v: 'digoxin', l: 'Digoxin', dose: 'Digoxin 0.25-0.5 mg IV, then 0.25 mg to a maximum of 1.0 mg in 24 h; slow onset; second-line acutely, useful with HF.' },
+  { v: 'amiodarone', l: 'IV amiodarone', dose: 'IV amiodarone in the critically ill or decompensated HF (2b); may convert to sinus, so anticoagulation timing matters.' },
+  { v: 'combo', l: 'Beta-blocker + digoxin', dose: 'Combination therapy when one drug is not enough (ESC 2024 IIa), avoiding bradycardia.' },
+  { v: 'procainamide', l: 'Procainamide', dose: 'Procainamide 20-50 mg/min IV until the rhythm slows or converts, hypotension, QRS widening > 50% or 17 mg/kg.' },
+];
+
+/** Poincaré plot: each RR against the next. AF gives a scattered cloud; a regular rhythm a tight dot on the diagonal. */
+function Poincare({ rr }: { rr: number[] }) {
+  const pts = rr.slice(0, -1).map((x, i) => [x, rr[i + 1]] as [number, number]);
+  return (
+    <Plot w={260} h={230} x={[150, 1500]} y={[150, 1500]} xTicks={[300, 600, 900, 1200, 1500]} yTicks={[300, 600, 900, 1200, 1500]} xLabel="RR n (ms)" yLabel="RR n+1 (ms)" title="Poincaré plot of successive RR intervals" pad={{ l: 44, r: 10, t: 10, b: 36 }}>
+      {(sx, sy) => (
+        <g>
+          <line x1={sx(150)} y1={sy(150)} x2={sx(1500)} y2={sy(1500)} stroke="currentColor" strokeOpacity={0.3} strokeDasharray="3 3" className="text-muted-foreground" />
+          {pts.map(([a, b], i) => <circle key={`p${i}`} cx={sx(Math.min(a, 1500))} cy={sy(Math.min(b, 1500))} r={3} fill="hsl(255 70% 58% / .7)" />)}
+        </g>
+      )}
+    </Plot>
+  );
+}
+
+function AfRateSim() {
+  const [pre, setPre] = useState(false);
+  const [base, setBase] = useState(140);
+  const [drug, setDrug] = useState<R.RateDrug>('none');
+  const [ef, setEf] = useState<'pres' | 'red'>('pres');
+  const [seed, setSeed] = useState(4);
+  const lo = pre ? 160 : 90, hi = pre ? 260 : 170;
+  const b = Math.min(hi, Math.max(lo, base));
+  const resp = R.afResponse(b, drug, pre);
+  const build = useMemo(() => R.buildTachy(pre ? 'preAf' : 'af', resp.rate, 10000, seed), [pre, resp.rate, seed]);
+  const rr = useMemo(() => {
+    const vs = build.sp.events.filter((e) => e.kind === 'V' && e.t < 10000).map((e) => e.t).sort((x, y) => x - y);
+    return vs.slice(1).map((t, i) => t - vs[i]);
+  }, [build]);
+  const measured = rr.length ? 60000 / (rr.reduce((s, x) => s + x, 0) / rr.length) : NaN;
+  const nodal = drug === 'betablocker' || drug === 'diltiazem' || drug === 'digoxin' || drug === 'combo';
+  const d = RATE_DRUGS.find((x) => x.v === drug)!;
+  let tone: 'ok' | 'warn' | 'stop' | 'info' = 'info';
+  const msgs: string[] = [];
+  if (pre && (nodal || drug === 'amiodarone')) { tone = 'stop'; msgs.push('Pre-excited AF: AV nodal blockers and IV amiodarone can speed conduction over the accessory pathway and cause VF (3: Harm). Cardiovert, or give procainamide.'); }
+  else if (pre && drug === 'procainamide') { tone = 'warn'; msgs.push('Procainamide slows the accessory pathway; cardiovert at once if the patient becomes unstable, then refer for pathway ablation.'); }
+  else if (pre) { tone = 'stop'; msgs.push('Very fast, irregular, wide and changing QRS: pre-excited AF. Pads on.'); }
+  else if (drug === 'diltiazem' && ef === 'red') { tone = 'stop'; msgs.push('IV nondihydropyridine CCBs are harmful with LVEF < 40% (3: Harm): negative inotropy can precipitate cardiogenic shock. Use a beta-blocker cautiously, digoxin, or amiodarone if critically ill.'); }
+  else if (drug === 'procainamide') { tone = 'warn'; msgs.push('Procainamide is not a rate-control drug in ordinary AF; it belongs to pre-excited AF or pharmacological conversion.'); }
+  else if (drug === 'none') { msgs.push(resp.rate >= 110 ? 'Rate above the lenient target. Look for a driver (fever, sepsis, bleeding, thyrotoxicosis, pain) before adding drugs.' : 'Rate already under the lenient target.'); }
+  else { tone = resp.rate < 110 ? 'ok' : 'warn'; msgs.push(resp.rate < 110 ? 'Resting rate under 110 /min: the lenient target (ESC 2024 IIa; RACE II noninferior to < 80 /min). Go stricter only if symptoms persist.' : 'Still above 110 /min: titrate, combine agents, or reconsider rhythm control.'); }
+  return (
+    <Frame id="af-rate-sim" title="AF rate-control simulator" sub="Set the untreated ventricular rate, choose a drug and the LVEF. The generated strip and the Poincaré plot show the irregularly irregular response; the warnings explain each choice." src={['rh-acc-af-2023', 'rh-esc-af-2024', 'rh-race2', 'rh-acc-svt-2015', 'rh-aha-2025-als']}>
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Slider label="Untreated ventricular rate" value={b} min={lo} max={hi} step={5} unit=" /min" onChange={setBase} />
+          <div className="space-y-2">
+            <Segmented value={ef} onChange={setEf} options={[{ v: 'pres', l: 'LVEF > 40%' }, { v: 'red', l: 'LVEF < 40%' }]} label="Left ventricle" />
+            <Toggle label="Pre-excitation (WPW)" on={pre} onChange={(x) => { setPre(x); setBase(x ? 220 : 140); }} hint="AF conducting over an accessory pathway" />
+          </div>
+        </div>
+        <Segmented value={drug} onChange={setDrug} options={RATE_DRUGS.map(({ v, l }) => ({ v, l }))} label="Drug" />
+        <RhythmSheet build={build} lead="II" t0={0} windowMs={10000} why={false} label={`${pre ? 'Pre-excited AF' : 'AF'} at about ${resp.rate} per minute, lead II, with ladder`} wiggleAtria />
+        <div className="grid items-start gap-3 md:grid-cols-[260px_1fr]">
+          <Poincare rr={rr} />
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Stat label="Mean rate on strip" value={`${f0(measured)} /min`} tone={measured >= 110 ? RED : GREEN} />
+              <Stat label="RR range" value={rr.length ? `${f0(Math.min(...rr))}-${f0(Math.max(...rr))} ms` : '–'} />
+            </div>
+            <Verdict tone={tone} title={pre ? 'Pre-excited AF' : drug === 'none' ? 'Untreated AF' : d.l}>
+              {msgs.map((m) => <p key={m}>{m}</p>)}
+              {d.dose && <p className="mt-1 text-xs">{d.dose}</p>}
+            </Verdict>
+            <Button variant="outline" onClick={() => setSeed((x) => (x % 97) + 1)} aria-label="New strip with the same settings"><Shuffle className="h-4 w-4" />New strip</Button>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">The size of each drug's effect is an illustrative model, not trial data; the directions and warnings follow the guidelines.</p>
+      </div>
+    </Frame>
+  );
+}
+
+/* ═══════════════════════════ af 4. af-strategy */
+
+type Step = { k: string; title: string; text: ReactNode; tone: 'ok' | 'warn' | 'stop' | 'info' };
+
+function AfStrategy() {
+  const [unstable, setUnstable] = useState(false);
+  const [pre, setPre] = useState(false);
+  const [dur, setDur] = useState<R.DurBand>('24to48');
+  const [oac3, setOac3] = useState(false);
+  const [female, setFemale] = useState(false);
+  const [vascIn, setVasc] = useState(2);
+  const [ef, setEf] = useState<'pres' | 'red'>('pres');
+  const [sym, setSym] = useState<'few' | 'many'>('many');
+  const [early, setEarly] = useState(true);
+  const vasc = Math.max(female ? 1 : 0, vascIn);
+  const va = vasc - (female ? 1 : 0);
+  const acc = R.accAhaOac(vasc, female);
+  const esc = R.escOac(va);
+  const cv = R.cvTiming(dur, vasc, oac3);
+  const steps: Step[] = [];
+  if (unstable) steps.push({ k: 's', title: '1. Unstable: synchronized cardioversion now', tone: 'stop', text: 'Hypotension, shock, ischemia or acute HF caused by the rate: synchronized cardioversion (biphasic, initial >= 200 J), sedation if it does not delay the shock. Start anticoagulation as soon as possible and continue >= 4 weeks.' });
+  else if (pre) steps.push({ k: 's', title: '1. Stable pre-excited AF', tone: 'stop', text: 'No AV nodal blockers or IV amiodarone. Procainamide or elective synchronized cardioversion; then pathway ablation.' });
+  else steps.push({ k: 's', title: '1. Stable: look for the driver', tone: 'ok', text: 'Check for sepsis, bleeding, thyrotoxicosis, PE, alcohol, surgery. ECG, echo for LVEF and valves.' });
+  steps.push({ k: 'a', title: '2. Anticoagulation by the score', tone: acc.level === 2 || esc.level === 2 ? 'stop' : acc.level || esc.level ? 'warn' : 'ok', text: <><p>CHA2DS2-VASc {vasc}{female ? ' (woman)' : ''} / CHA2DS2-VA {va}.</p><p>ACC/AHA 2023: {acc.text}</p><p>ESC 2024: {esc.text}</p></> });
+  if (!pre) steps.push({ k: 'r', title: '3. Rate control', tone: ef === 'red' ? 'warn' : 'info', text: ef === 'red' ? 'LVEF < 40%: beta-blocker with care, or digoxin; IV amiodarone if critically ill. No diltiazem or verapamil (3: Harm).' : 'Beta-blocker or diltiazem/verapamil (LVEF > 40%); digoxin if these fail. Target resting HR < 110 /min (lenient), stricter if symptoms persist.' });
+  const rhythmWhy: string[] = [];
+  if (early) rhythmWhy.push('diagnosed within 12 months: early rhythm control (EAST-AFNET 4; ESC 2024 IIa)');
+  if (sym === 'many') rhythmWhy.push('symptoms despite rate control');
+  if (ef === 'red') rhythmWhy.push('HFrEF: catheter ablation Class 1 in appropriate patients (CASTLE-AF, CASTLE-HTx)');
+  steps.push({ k: 'h', title: `${pre ? 3 : 4}. Rhythm control`, tone: rhythmWhy.length ? 'warn' : 'info', text: rhythmWhy.length ? <><p>Favour rhythm control: {rhythmWhy.join('; ')}.</p><p>Catheter ablation is first-line in selected patients; flecainide or propafenone only without structural heart disease.</p></> : 'Rate control alone is reasonable if asymptomatic and AF is long established; revisit at each review.' });
+  if (!unstable) steps.push({ k: 'c', title: `${pre ? 4 : 5}. Cardioversion timing (${R.DUR_LABEL[dur]})`, tone: cv.accEarly && cv.escEarly ? 'ok' : cv.accEarly || cv.escEarly ? 'warn' : 'stop', text: <><p><b>ACC/AHA 2023:</b> {cv.acc}</p><p><b>ESC 2024:</b> {cv.esc}</p><p>{cv.after}</p></> });
+  steps.push({ k: 'f', title: `${steps.length + 1}. Risk factors, every visit`, tone: 'info', text: 'Weight loss >= 10% if overweight, alcohol <= 3 drinks/week (ESC) or none, 210 min/week exercise, blood pressure control, sleep apnea assessment, no smoking.' });
+  const col: Record<Step['tone'], string> = { ok: GREEN, warn: AMBER, stop: RED, info: 'hsl(215 75% 55%)' };
+  return (
+    <Frame id="af-strategy" title="AF management pathway" sub="Describe the patient; the pathway assembles the plan step by step and shows where ACC/AHA 2023 and ESC 2024 agree or differ." src={['rh-acc-af-2023', 'rh-esc-af-2024', 'rh-east', 'rh-castle-af', 'rh-aha-2025-als']}>
+      <div className="space-y-3">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Toggle label="Unstable from the rate" on={unstable} onChange={setUnstable} hint="Hypotension, shock, ischemic pain, acute HF, altered mentation" />
+          <Toggle label="Pre-excitation (wide, varying QRS)" on={pre} onChange={setPre} />
+          <Toggle label="Female" on={female} onChange={setFemale} />
+          <Toggle label="Already >= 3 weeks of therapeutic anticoagulation" on={oac3} onChange={setOac3} />
+          <Toggle label="AF diagnosed within the last 12 months" on={early} onChange={setEarly} />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Slider label="CHA2DS2-VASc" value={vasc} min={female ? 1 : 0} max={9} onChange={setVasc} hint={`CHA2DS2-VA ${va}`} />
+          <Segmented value={dur} onChange={setDur} options={(Object.keys(R.DUR_LABEL) as R.DurBand[]).map((k) => ({ v: k, l: R.DUR_LABEL[k] }))} label="Duration of this episode" />
+          <Segmented value={ef} onChange={setEf} options={[{ v: 'pres', l: 'LVEF > 40%' }, { v: 'red', l: 'LVEF < 40%' }]} label="Left ventricle" />
+          <Segmented value={sym} onChange={setSym} options={[{ v: 'many', l: 'Symptomatic' }, { v: 'few', l: 'Few or no symptoms' }]} label="Symptoms" />
+        </div>
+        <ol className="relative space-y-3 border-l-2 border-muted pl-5" aria-live="polite">
+          {steps.map((s) => (
+            <li key={s.k} className="relative">
+              <span className="absolute -left-[27px] top-1 h-3.5 w-3.5 rounded-full border-2 border-background" style={{ background: col[s.tone] }} aria-hidden />
+              <Verdict tone={s.tone} title={s.title}><div className="space-y-1">{s.text}</div></Verdict>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Frame>
+  );
+}
+
 /* ═══════════════════════════ registry */
 
 export const TOOLS_RHYTHM: Record<string, () => ReactElement> = {
@@ -602,4 +960,8 @@ export const TOOLS_RHYTHM: Record<string, () => ReactElement> = {
   'wenckebach-calc': () => <WenckebachCalc />,
   'brady-pathway': () => <BradyPathway />,
   'pacemaker-sim': () => <PacemakerSim />,
+  'stroke-bleed': () => <StrokeBleed />,
+  'doac-dose': () => <DoacDose />,
+  'af-rate-sim': () => <AfRateSim />,
+  'af-strategy': () => <AfStrategy />,
 };

@@ -588,6 +588,9 @@ const notConfirmed: string[] = [
   'The 14-element AHA screen was read in the NCAA 2016 reproduction, and the AHA/ACC 2015 myocarditis return-to-play wording in an AAFP summary.',
   'NHLBI 2011 lipid cut-points and screening ages were read in the AAFP 2012 summary, not the full NHLBI report.',
   'The fetal-circulation tool shows rounded teaching saturations and pressures built from the cited MRI studies; neonatal and lesion values in the tool are illustrative, not measured reference ranges.',
+  'The kd-algorithm branches below the inflammatory gate (CRP below 3.0 mg/dL and ESR below 40 mm/h: serial reevaluation, echo if peeling) and after fewer than 3 supplemental labs with a negative echo (repeat echo, expert consultation) follow AHA 2017 Figure 3 as commonly reproduced; the figure was not readable as text.',
+  'The bedside details of KD mimics in the kd-vs-misc sorter (Koplik spots in measles, sandpaper rash in scarlet fever, the drug example for Stevens-Johnson syndrome, the rash of Rocky Mountain spotted fever and systemic JIA) are standard teaching; only the list of mimics and the features that point away from KD were read in AHA 2017.',
+  'In scd-screen, the suggestion that evaluation after a positive element usually includes an ECG and echocardiogram is common practice, not a quoted recommendation.',
   'The pediatric ECG generator sizes R in V1, S in V1 and the axis to Rijnbeek medians with a two-lobe dipole model; other leads are model output, not measured norms.',
 ];
 

@@ -8,7 +8,7 @@ const SOURCES: Domain['sources'] = [
   { id: 'rh-af-ttk', label: 'American Heart Association. Top things to know: 2023 ACC/AHA/ACCP/HRS atrial fibrillation guideline', year: 2023, url: 'https://professional.heart.org/en/science-news/2023-acc-aha-accp-hrs-guideline-for-the-diagnosis-and-management-of-atrial-fibrillation/top-things-to-know', note: 'official summary' },
   { id: 'rh-ccjm-2025', label: 'Campbell LA et al. Review of the 2023 ACC/AHA/ACCP/HRS atrial fibrillation guideline. Cleve Clin J Med 2025', year: 2025, url: 'https://www.ccjm.org/content/92/5/291', note: 'review restating guideline tables' },
   { id: 'rh-af-measures-2026', label: 'AHA/ACC. 2026 clinical performance and quality measures for patients with atrial fibrillation (Top things to know)', year: 2026, url: 'https://professional.heart.org/en/science-news/2026-clinical-performance-and-quality-measures-for-patients-with-atrial-fibrillation/top-things-to-know', note: 'summary page' },
-  { id: 'rh-esc-af-2024', label: 'Van Gelder IC et al. 2024 ESC guidelines for the management of atrial fibrillation (AF-CARE). Eur Heart J 2024', year: 2024, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11666470', note: 'full text partly read; also ACC ten points to remember' },
+  { id: 'rh-esc-af-2024', label: 'Van Gelder IC et al. 2024 ESC guidelines for the management of atrial fibrillation (AF-CARE). Eur Heart J 2024', year: 2024, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11666470', note: 'full text partly read (PMC and a society-hosted copy: recommendation tables and figures 3-8); also ACC ten points to remember' },
   { id: 'rh-acc-svt-2015', label: 'Page RL et al. 2015 ACC/AHA/HRS guideline for the management of adult patients with supraventricular tachycardia. Circulation 2016', year: 2016, url: 'https://pubmed.ncbi.nlm.nih.gov/26409259/', note: 'read in a hospital-hosted copy and the AHA guideline summary' },
   { id: 'rh-esc-svt-2019', label: 'Brugada J et al. 2019 ESC guidelines for the management of patients with supraventricular tachycardia. Eur Heart J 2020', year: 2020, url: 'https://doi.org/10.1093/eurheartj/ehz467', note: 'read in the author repository copy (first ~120 000 characters) and a PMC review' },
   { id: 'rh-esc-va-2022', label: 'Zeppenfeld K et al. 2022 ESC guidelines for the management of patients with ventricular arrhythmias and the prevention of sudden cardiac death. Eur Heart J 2022', year: 2022, url: 'https://doi.org/10.1093/eurheartj/ehac262', note: 'read in a truncated repository copy (definitions, acute VT table)' },
@@ -38,6 +38,10 @@ const SOURCES: Domain['sources'] = [
   { id: 'rh-rivaroxaban-label', label: 'Xarelto (rivaroxaban) prescribing information. Janssen, FDA 2026', year: 2026, url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/022406s045lbl.pdf' },
   { id: 'rh-dabigatran-label', label: 'Pradaxa (dabigatran etexilate) prescribing information. Boehringer Ingelheim, FDA 2025', year: 2025, url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/022512s049lbl.pdf' },
   { id: 'rh-edoxaban-label', label: 'Savaysa (edoxaban) prescribing information. Daiichi Sankyo, DailyMed', year: 2025, url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e77d3400-56ad-11e3-949a-0800200c9a66' },
+  { id: 'rh-acc-af-2023-kp', label: 'American College of Cardiology. 2023 guideline for the diagnosis and management of atrial fibrillation: key perspectives (ten points to remember)', year: 2023, url: 'https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2023/11/27/19/46/2023-acc-guideline-for-af-gl-af', note: 'official summary' },
+  { id: 'rh-flecainide-label', label: 'Flecainide acetate tablets prescribing information. DailyMed', year: 2024, url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5d6a4772-663e-468d-a8e1-4085e1b32bf7' },
+  { id: 'rh-ceresnak-2013', label: 'Ceresnak SR et al. Lone atrial fibrillation in the young: perhaps not so "lone"? J Pediatr 2013', year: 2013, url: 'https://pubmed.ncbi.nlm.nih.gov/23092527/', note: 'abstract only' },
+  { id: 'rh-peds-thyroid-af', label: 'Subramonian D et al. Hyperthyroidism with atrial fibrillation in children: a case report and review of the literature. Front Endocrinol 2021', year: 2021, url: 'https://pubmed.ncbi.nlm.nih.gov/34616360/', note: 'abstract only' },
 ];
 
 /* ═══════════════════════════ topic 1: tachycardias */
@@ -387,12 +391,209 @@ const C_BRADY: CaseFile[] = [
   },
 ];
 
+/* ═══════════════════════════ topic 3: atrial fibrillation */
+const AF: Topic = {
+  id: 'af',
+  name: 'Atrial fibrillation',
+  short: 'AF',
+  pillar: 'rhythm',
+  hue: 255,
+  icon: 'HeartPulse',
+  oneLiner: 'Stage it, score the stroke risk, fix the risk factors, control the rate, and decide early on rhythm control: AF care as a long-term plan, not one ECG.',
+  bigIdeas: [
+    'AF is a progressive disease with stages: at risk, pre-AF, AF (paroxysmal, persistent, long-standing persistent, after ablation) and permanent. The goal is to slow progression, not only to treat the episode.',
+    'Anticoagulation follows the stroke score, not the rhythm: paroxysmal, persistent and post-ablation AF carry the same decision. ACC/AHA 2023 acts at an annual risk of about 2% (CHA2DS2-VASc >= 2 men, >= 3 women); ESC 2024 drops the sex point (CHA2DS2-VA >= 2).',
+    'Bleeding scores find the modifiable bleeding risks (blood pressure, NSAIDs, alcohol, labile INR); they are not a reason on their own to withhold anticoagulation.',
+    'A DOAC beats warfarin except with a mechanical valve or moderate-severe mitral stenosis, and each DOAC has its own label rule for dose reduction. Under-dosing outside the rule is a common error.',
+    'Early rhythm control (within a year of diagnosis) improves outcomes, and catheter ablation is first-line in selected patients and in selected HFrEF. Lenient rate control (< 110 /min at rest) is enough for many when symptoms allow.',
+    'Pre-excited AF is the exception to every rate-control rule: no AV nodal blockers, no IV amiodarone; cardiovert or give procainamide.',
+  ],
+  tools: ['stroke-bleed', 'doac-dose', 'af-rate-sim', 'af-strategy'],
+  facts: [
+    { title: 'The words, defined', body: '- Atrial fibrillation (AF): supraventricular arrhythmia with uncoordinated atrial activation and ineffective atrial contraction; ECG: irregularly irregular RR intervals, no distinct P waves, fibrillatory (f) baseline\n- Clinical AF: AF documented on a surface ECG\n- Device-detected AF / atrial high-rate episodes (AHRE): atrial tachyarrhythmia recorded by a pacemaker, ICD or loop recorder; counts only after a clinician reviews the intracardiac tracing (1, B-NR)\n- Subclinical AF: device-detected AF with no symptoms and no ECG documentation\n- Rate control: slow AV nodal conduction; rhythm control: restore and keep sinus rhythm (cardioversion, drugs, ablation)', src: ['rh-acc-af-2023', 'rh-esc-af-2024'] },
+    { title: 'Mechanism in two sentences', body: 'Triggers (most often from the pulmonary vein sleeves) fire into an atrial substrate that hypertension, obesity, sleep apnea, alcohol, valve disease and age have dilated and scarred; re-entrant wavelets then sustain fibrillation. AF itself remodels the atria electrically and structurally, so untreated AF tends to progress from paroxysmal to persistent to permanent.', src: ['rh-acc-af-2023'] },
+    { title: 'Stages of AF (ACC/AHA 2023)', body: '- Stage 1, at risk: modifiable (obesity, inactivity, hypertension, sleep apnea, alcohol, diabetes) and fixed (age, sex, genetics) risk factors\n- Stage 2, pre-AF: structural or electrical atrial findings (atrial enlargement, frequent atrial ectopy, short atrial tachycardia runs, flutter)\n- Stage 3A paroxysmal: intermittent, terminates within 7 days\n- Stage 3B persistent: continuous > 7 days, needs intervention\n- Stage 3C long-standing persistent: continuous > 12 months\n- Stage 3D successful ablation: freedom from AF after ablation\n- Stage 4 permanent: no further attempts at rhythm control\nThe old "paroxysmal / persistent / permanent" labels still appear, now inside stage 3-4.', src: ['rh-acc-af-2023', 'rh-ccjm-2025'], updated: 'Updated 2023' },
+    { title: 'AF-CARE and screening (ESC 2024)', body: '- C: comorbidity and risk factor management\n- A: avoid stroke and thromboembolism\n- R: reduce symptoms by rate and rhythm control\n- E: evaluation and dynamic reassessment\nScreening: prolonged ECG-based screening should be considered at age >= 75 y, or >= 65 y with additional CHA2DS2-VA risk factors (IIa, B). After an unexplained stroke or TIA, cardiac monitoring and then an implantable loop recorder are reasonable (ACC/AHA 2a).', src: ['rh-esc-af-2024', 'rh-acc-af-2023'], updated: 'Updated 2024', varies: true },
+    { title: 'Device-detected AF: duration matters', body: '- ACC/AHA 2023: AHRE >= 24 h with CHA2DS2-VASc >= 2: OAC reasonable (shared decision); 5 min to 24 h with score >= 3: OAC may be reasonable; < 5 min and no other indication: no OAC\n- ARTESIA (episodes 6 min-24 h, mean CHA2DS2-VASc 3.9): apixaban vs aspirin, stroke or embolism 0.78 vs 1.24%/y (HR 0.63), major bleeding 1.71 vs 0.94%/y\n- NOAH-AFNET 6 (AHRE >= 6 min): edoxaban did not reduce the composite and raised death or major bleeding; stroke rate only about 1%/y in both arms\n- ESC 2024: a DOAC may be considered for device-detected subclinical AF with elevated stroke risk, excluding high bleeding risk (IIb, B)', src: ['rh-acc-af-2023-kp', 'rh-artesia', 'rh-noah', 'rh-esc-af-2024'], updated: 'Updated 2024', varies: true },
+    { title: 'CHA2DS2-VASc and the 2023 thresholds', body: 'C heart failure or LV dysfunction 1; H hypertension 1; A2 age >= 75 y 2; D diabetes 1; S2 prior stroke, TIA or thromboembolism 2; V vascular disease (MI, PAD, aortic plaque) 1; A age 65-74 y 1; Sc female sex 1 (maximum 9).\nACC/AHA 2023 ties treatment to annual risk: >= 2%/y (score >= 2 men, >= 3 women): anticoagulation recommended (1, A); 1 to < 2%/y (score 1 men, 2 women): reasonable (2a, A). Reassess the score at least yearly (a 2026 AHA/ACC quality measure); ATRIA or GARFIELD-AF are acceptable alternatives.', src: ['rh-lip-2010', 'rh-acc-af-2023', 'rh-acc-af-2023-kp', 'rh-af-measures-2026'], updated: 'Updated 2023' },
+    { title: 'CHA2DS2-VA (ESC 2024): sex removed', body: 'The same items without the female point (maximum 8). Female sex is a risk modifier that matters only in the presence of other risk factors, so ESC dropped it: CHA2DS2-VA >= 2: OAC recommended (I); = 1: OAC should be considered (IIa); 0: no OAC. A 68-year-old woman with no other factor scores 2 on CHA2DS2-VASc but 1 on CHA2DS2-VA.', src: ['rh-esc-af-2024'], updated: 'Updated 2024', varies: true },
+    { title: 'What a score means in events per year', body: 'Untreated stroke or thromboembolism per 100 person-years by CHA2DS2-VASc in a Danish cohort (Olesen 2012, patients with CHADS2 0-1): 0: 0.84; 1: 1.79; 2: 3.67; 3: 5.75; 4: 8.18. ACC/AHA groups risk as low (about < 1%/y), intermediate (about 1-2%/y) and high (about > 2%/y) and warns that scores over- or underestimate absolute risk in a given cohort.', src: ['rh-olesen', 'rh-acc-af-2023'] },
+    { title: 'HAS-BLED: a list of things to fix', body: 'H uncontrolled hypertension (SBP > 160 mmHg) 1; A abnormal renal 1 and liver 1; S stroke 1; B bleeding history or predisposition 1; L labile INR 1; E elderly > 65 y 1; D drugs (antiplatelet, NSAID) 1 and alcohol 1. Derivation (Pisters 2010): major bleeds per 100 patient-years 0: 1.13; 1: 1.02; 2: 1.88; 3: 3.74; 4: 8.70; >= 5: 12.50. Score >= 3 = high risk: see the patient more often and correct the modifiable items. ACC/AHA 2023: bleeding scores should not be used in isolation to decide eligibility for OAC (3: No Benefit).', src: ['rh-pisters', 'rh-acc-af-2023', 'rh-esc-af-2024'] },
+    { title: 'Choosing the anticoagulant', body: '- DOAC over warfarin (1, A): lower mortality, stroke, systemic embolism and intracranial hemorrhage\n- Warfarin (INR 2.0-3.0) instead with a mechanical heart valve or moderate-severe mitral stenosis (DOACs not for these)\n- Aspirin, alone or with clopidogrel, is not an alternative to anticoagulation; adding antiplatelets to OAC for stroke prevention is not recommended; chronic coronary disease: OAC alone\n- CKD stage 3: DOAC preferred; stage 4: warfarin or labeled DOAC dose reasonable; CrCl < 15 or dialysis: warfarin or an evidence-based apixaban dose might be reasonable (2b)\n- Frail patients >= 75 y stable on warfarin: switching to a DOAC raised bleeding (FRAIL-AF)', src: ['rh-acc-af-2023', 'rh-acc-af-2023-kp', 'rh-esc-af-2024', 'rh-frail'] },
+    { title: 'DOAC doses by label (nonvalvular AF)', body: '- Apixaban 5 mg BID; 2.5 mg BID if >= 2 of: age >= 80 y, weight <= 60 kg, SCr >= 1.5 mg/dL. Strong CYP3A4 + P-gp inhibitor: halve 5 mg; avoid if already on 2.5 mg\n- Rivaroxaban 20 mg daily with the evening meal if CrCl > 50 mL/min; 15 mg if CrCl <= 50\n- Dabigatran 150 mg BID if CrCl > 30; 75 mg BID if CrCl 15-30; CrCl 30-50 with dronedarone or systemic ketoconazole: 75 mg; CrCl < 30 with a P-gp inhibitor: avoid\n- Edoxaban 60 mg daily; 30 mg if CrCl 15-50; do not use if CrCl > 95 (more ischemic strokes than warfarin)\nCrCl = Cockcroft-Gault with actual body weight. ESC 2024: no reduced dose unless the drug-specific criteria are met (III, B).', src: ['rh-apixaban-label', 'rh-rivaroxaban-label', 'rh-dabigatran-label', 'rh-edoxaban-label', 'rh-esc-af-2024'] },
+    { title: 'Left atrial appendage occlusion', body: 'Percutaneous LAAO is reasonable (2a, up from 2b in 2019) with CHA2DS2-VASc >= 2 and a contraindication to long-term OAC from a nonreversible cause; it may be a reasonable alternative (2b) in moderate-high stroke risk with high bleeding risk on OAC, by patient preference.', src: ['rh-acc-af-2023', 'rh-af-ttk'], updated: 'Updated 2023' },
+    { title: 'Rate control: targets and drugs', body: '- Target: lenient resting HR < 110 /min, stricter if symptoms continue (ESC 2024 IIa); RACE II: lenient (< 110) was noninferior to strict (< 80) in permanent AF, 12.9% vs 14.9% events at 3 y\n- Acute (ACC/AHA 2023): beta-blocker or diltiazem/verapamil if LVEF > 40% (1); digoxin if those fail (2a); IV magnesium add-on (2a); IV amiodarone in the critically ill or decompensated (2b); IV non-DHP CCB harmful with moderate-severe LV dysfunction\n- IV doses: diltiazem 0.25 mg/kg over 2 min, infusion 5-15 mg/h; metoprolol 2.5-5 mg over 2 min, up to 3 doses; digoxin 0.25-0.5 mg, max 1.0 mg/24 h\n- Long term: beta-blocker or non-DHP CCB (1), not CCB if LVEF < 40% (3: Harm); digoxin with HF symptoms (2a), level < 1.2 ng/mL; never dronedarone for rate control in permanent AF (3: Harm)', src: ['rh-esc-af-2024', 'rh-race2', 'rh-acc-af-2023', 'rh-acc-svt-2015'], varies: true },
+    { title: 'Rhythm control: early, and ablation first-line for some', body: '- EAST-AFNET 4 (AF <= 1 y plus CV conditions): early rhythm control cut CV death, stroke or HF/ACS admission, 3.9 vs 5.0 per 100 person-years (HR 0.79); ESC 2024: consider rhythm control within 12 months of diagnosis\n- Ablation: Class 1 first-line in selected (younger, symptomatic paroxysmal) patients and Class 1 in appropriate HFrEF\n- CASTLE-AF (LVEF <= 35%): death or HF admission 28.5% vs 44.6%; CASTLE-HTx (end-stage HF): death, LVAD or urgent transplant 8% vs 30%\n- Flecainide: only without structural heart disease, never after MI (CAST); it can organize AF into flutter with 1:1 conduction, which a beta-blocker or digoxin may prevent\n- OAC continues after ablation: >= 2 months for all, then by stroke score (ESC)', src: ['rh-east', 'rh-esc-af-2024', 'rh-af-ttk', 'rh-castle-af', 'rh-castle-htx', 'rh-flecainide-label'], updated: 'Updated 2023' },
+    { title: 'Cardioversion and anticoagulation timing', body: '- Unstable from AF: synchronized cardioversion now (initial biphasic >= 200 J), anticoagulation started as soon as possible\n- ACC/AHA 2023: AF >= 48 h or unknown: 3 weeks of uninterrupted therapeutic OAC or imaging that excludes thrombus first (1); OAC for >= 4 weeks afterwards (1); thrombus seen: anticoagulate 3-6 weeks and re-image; < 48 h with CHA2DS2-VASc >= 2: imaging may be considered (2b); score 0-1 and < 12 h: benefit of imaging or OAC uncertain (2b)\n- ESC 2024: early cardioversion without 3 weeks of OAC or TEE only if known duration < 24 h; otherwise wait-and-see or delayed cardioversion\n- After cardioversion, long-term OAC follows the score, not the rhythm', src: ['rh-acc-af-2023', 'rh-esc-af-2024', 'rh-aha-2025-als'], updated: 'Updated 2024', varies: true },
+    { title: 'Pre-excited AF', body: 'AF over a manifest accessory pathway: very fast, irregularly irregular, wide QRS that changes width beat to beat. Adenosine, beta-blockers, diltiazem, verapamil, digoxin and IV amiodarone can speed pathway conduction into VF (3: Harm). Unstable: synchronized cardioversion; stable: cardioversion or procainamide, then pathway ablation (SPERRI <= 250 ms marks a high-risk pathway).', src: ['rh-aha-2025-als', 'rh-esc-svt-2019'] },
+    { title: 'Risk factors are treatment', body: '- Weight loss >= 10% if overweight or obese (ACC/AHA 1 for BMI > 27; ESC I)\n- Alcohol: minimize or abstain (ACC/AHA); <= 3 standard drinks (<= 30 g) per week (ESC I, B)\n- Exercise: 210 min/week moderate-to-vigorous\n- Blood pressure: treat; ESC target 120-129/70-79 mmHg in most adults\n- Sleep apnea: screen (ACC/AHA); ESC: management may be considered (IIb), symptom questionnaires alone not recommended for screening\n- Smoking cessation', src: ['rh-acc-af-2023-kp', 'rh-ccjm-2025', 'rh-esc-af-2024'], varies: true },
+    { title: 'Postoperative AF, acute illness and children', body: '- AF first found during surgery or acute illness: arrange outpatient follow-up for stroke risk and AF surveillance; in sepsis-related critical illness the benefit of OAC is uncertain (ACC/AHA)\n- ESC 2024: long-term OAC should be considered after post-operative AF following cardiac and non-cardiac surgery (IIa, B)\n- Children: AF is rare in a structurally normal heart; think congenital heart disease, cardiomyopathy, WPW, hyperthyroidism. In "lone" AF up to age 21, EP study found inducible AVNRT or AVRT in 39%, and ablating it prevented recurrence', src: ['rh-acc-af-2023-kp', 'rh-esc-af-2024', 'rh-ceresnak-2013', 'rh-peds-thyroid-af'], varies: true },
+  ],
+  traps: [
+    'Withholding anticoagulation because AF is "paroxysmal" or because sinus rhythm returned after cardioversion or ablation: the stroke score decides, not the rhythm.',
+    'Giving a woman with no other risk factor anticoagulation for a CHA2DS2-VASc of 1: the sex point alone does not raise risk (ACC/AHA uses >= 3 for women; ESC removed the point).',
+    'Using HAS-BLED >= 3 as a reason to stop anticoagulation: fix the blood pressure, NSAIDs, alcohol and labile INR instead.',
+    'Halving apixaban for one criterion (age 82 alone, or CrCl 45): reduction needs 2 of age >= 80, weight <= 60 kg, SCr >= 1.5 mg/dL. Off-label under-dosing loses stroke protection.',
+    'Choosing edoxaban for a young patient with CrCl > 95 mL/min, or a DOAC for a mechanical valve or moderate-severe mitral stenosis.',
+    'Giving IV diltiazem to AF with LVEF 30%, or any AV nodal blocker to pre-excited AF.',
+    'Cardioverting AF of 30 h without 3 weeks of anticoagulation or TEE under ESC 2024 (cut-off < 24 h), or AF of unknown duration under either guideline.',
+    'Starting flecainide in a patient with prior MI or structural heart disease, and forgetting that it can convert AF to flutter with 1:1 conduction.',
+  ],
+};
+
+const Q_AF: Question[] = [
+  { id: 'af-1', topic: 'af', stem: 'A 78-year-old woman with treated hypertension has new AF. No diabetes, heart failure, vascular disease or prior stroke. What is her CHA2DS2-VASc score?', choices: ['2', '3', '4', '5'], answer: 2, why: 'Age >= 75 y scores 2, hypertension 1 and female sex 1: total 4. Scoring age 75 as 1 point (it is 2) gives 3, and forgetting the sex point also gives 3. Her CHA2DS2-VA (ESC 2024) is 3; either way anticoagulation is recommended.', src: ['rh-lip-2010', 'rh-esc-af-2024'] },
+  { id: 'af-2', topic: 'af', stem: 'A 68-year-old woman has paroxysmal AF and no other risk factors. CHA2DS2-VASc is 2. What does the 2023 ACC/AHA/ACCP/HRS guideline advise?', choices: ['Anticoagulation recommended, Class 1', 'Aspirin 81 mg daily as a middle path', 'No therapy: paroxysmal AF carries no risk', 'Anticoagulation reasonable, Class 2a'], answer: 3, why: 'For women the sex point does not count toward the threshold: a score of 2 in a woman equals 1 in a man, an annual risk of about 1 to < 2%, where anticoagulation is reasonable (2a) after shared decision-making. Class 1 starts at >= 3 for women. Aspirin is not an alternative to anticoagulation, and paroxysmal AF carries the same stroke risk as other patterns.', src: ['rh-acc-af-2023', 'rh-acc-af-2023-kp'] },
+  { id: 'af-3', topic: 'af', stem: 'An 83-year-old man with AF weighs 64 kg; serum creatinine is 1.6 mg/dL. He takes no interacting drugs. Which apixaban dose matches the label?', choices: ['2.5 mg twice daily', '5 mg twice daily', '2.5 mg once daily', '10 mg twice daily for 7 days, then 5 mg'], answer: 0, why: 'He meets two of the three criteria (age >= 80 y and SCr >= 1.5 mg/dL; weight is above 60 kg), so 2.5 mg twice daily. One criterion would keep 5 mg twice daily. 10 mg twice daily for 7 days is the VTE treatment start, not AF dosing, and once-daily apixaban is never the AF dose.', src: ['rh-apixaban-label'] },
+  { id: 'af-4', topic: 'af', stem: 'A 44-year-old man, 92 kg, creatinine 0.8 mg/dL, has persistent AF and CHA2DS2-VASc 2. His insurer prefers edoxaban. His Cockcroft-Gault CrCl is about 153 mL/min. Best choice?', choices: ['Edoxaban 60 mg daily', 'Edoxaban 30 mg daily', 'Another anticoagulant: edoxaban not for CrCl > 95', 'Edoxaban 60 mg twice daily'], answer: 2, why: 'The edoxaban boxed warning says not to use it when CrCl is > 95 mL/min: in ENGAGE AF-TIMI 48 these patients had more ischemic strokes than with warfarin. A lower or a doubled dose does not fix reduced efficacy; choose apixaban, rivaroxaban or dabigatran.', src: ['rh-edoxaban-label'] },
+  { id: 'af-5', topic: 'af', stem: 'A 22-year-old has palpitations. ECG: irregularly irregular rhythm at 240 /min, wide QRS complexes of varying width. BP 112/68 mmHg, alert. Best treatment?', choices: ['IV diltiazem 0.25 mg/kg', 'IV procainamide or synchronized cardioversion', 'Adenosine 6 mg rapid push', 'IV amiodarone 150 mg over 10 min, then infusion'], answer: 1, why: 'This is pre-excited AF. Blocking the AV node (diltiazem, adenosine, beta-blockers, digoxin) or giving IV amiodarone can speed conduction over the pathway and cause VF (3: Harm). Procainamide slows the pathway; cardioversion is always safe and is first choice if he becomes unstable.', src: ['rh-aha-2025-als', 'rh-esc-svt-2019'] },
+  { id: 'af-6', topic: 'af', stem: 'A 59-year-old man noted palpitations starting exactly 30 hours ago. He is stable, not anticoagulated, CHA2DS2-VASc 1, and wants cardioversion today. TEE is not available. Under the ESC 2024 guideline, what fits?', choices: ['Cardiovert now, since AF began less than 48 hours ago', 'Cardiovert now without any anticoagulation', 'Ablate the pulmonary veins today', 'Rate control, start OAC, delayed cardioversion'], answer: 3, why: 'ESC 2024 lowered the cut-off for early cardioversion without 3 weeks of anticoagulation or TEE to a known duration < 24 h. At 30 h: rate control, start anticoagulation and cardiovert after 3 weeks (or after TEE), or wait for spontaneous conversion. The ACC/AHA 48 h rule would allow early cardioversion with anticoagulation started, which is why the question names the guideline.', src: ['rh-esc-af-2024', 'rh-acc-af-2023'] },
+  { id: 'af-7', topic: 'af', stem: 'A 70-year-old with HFrEF (LVEF 30%) has AF at 132 /min. BP 124/78 mmHg, mild crackles, on oral furosemide. Which IV drug should not be given?', choices: ['Diltiazem', 'Metoprolol in small doses', 'Digoxin', 'Amiodarone'], answer: 0, why: 'Nondihydropyridine calcium channel blockers are negatively inotropic and are harmful with moderate-severe LV systolic dysfunction (3: Harm). A cautious beta-blocker, digoxin and, in the critically ill, IV amiodarone are the options.', src: ['rh-acc-af-2023'] },
+  { id: 'af-8', topic: 'af', stem: 'A 76-year-old with a dual-chamber pacemaker for sinus node dysfunction has device-recorded atrial high-rate episodes lasting up to 3 hours, confirmed as AF on the stored electrograms. CHA2DS2-VASc 4, no prior bleeding. Best statement?', choices: ['No action: device-detected AF has no stroke risk', 'Aspirin is the evidence-based choice', 'OAC may be reasonable after shared decision-making', 'OAC required only if an episode exceeds 7 days'], answer: 2, why: 'ACC/AHA 2023: episodes of 5 min to 24 h with CHA2DS2-VASc >= 3 make OAC possibly reasonable after discussion. ARTESIA (episodes 6 min-24 h) showed apixaban lowered stroke or embolism vs aspirin (0.78 vs 1.24%/y) at the cost of more major bleeding. The 7-day mark defines persistent clinical AF, not the OAC threshold.', src: ['rh-acc-af-2023-kp', 'rh-artesia'] },
+  { id: 'af-9', topic: 'af', stem: 'A 72-year-old man with AF has CHA2DS2-VASc 3 and HAS-BLED 4: SBP 172 mmHg, daily ibuprofen for knee pain, 14 drinks a week, age > 65. What should you do?', choices: ['Withhold OAC: HAS-BLED >= 3 forbids it', 'Aspirin instead of anticoagulation', 'Refer for LAA occlusion without anticoagulation', 'Start a DOAC and fix BP, NSAID and alcohol'], answer: 3, why: 'HAS-BLED is a list of things to fix: three of his four points (uncontrolled hypertension, NSAID, alcohol) are modifiable. Bleeding scores alone should not decide OAC eligibility. Aspirin is not an alternative, and LAAO is for a nonreversible contraindication to long-term OAC.', src: ['rh-acc-af-2023', 'rh-pisters', 'rh-esc-af-2024'] },
+  { id: 'af-10', topic: 'af', stem: 'A 64-year-old with hypertension and diabetes was diagnosed with AF 4 months ago. On rate control he feels well. What did EAST-AFNET 4 show for patients like him?', choices: ['Rhythm control raised mortality versus rate control', 'Early rhythm control cut CV death, stroke and admissions', 'Ablation has no role until drugs fail twice', 'No difference: rate and rhythm control are always equivalent'], answer: 1, why: 'EAST-AFNET 4 randomized patients with AF diagnosed <= 1 year and CV conditions: early rhythm control (drugs or ablation) lowered CV death, stroke and HF or ACS admission (3.9 vs 5.0 per 100 person-years, HR 0.79), even in asymptomatic patients. AFFIRM-era equivalence predates early, ablation-inclusive strategies; ESC 2024 advises considering rhythm control within 12 months.', src: ['rh-east', 'rh-esc-af-2024'] },
+];
+
+const F_AF: Flashcard[] = [
+  { id: 'fc-af-1', topic: 'af', front: 'AF stages (ACC/AHA 2023)', back: '1 at risk; 2 pre-AF; 3A paroxysmal (ends <= 7 d); 3B persistent (> 7 d); 3C long-standing persistent (> 12 mo); 3D successful ablation; 4 permanent.' },
+  { id: 'fc-af-2', topic: 'af', front: 'AF-CARE (ESC 2024)', back: 'Comorbidity and risk factor management; Avoid stroke; Reduce symptoms (rate and rhythm); Evaluation and dynamic reassessment.' },
+  { id: 'fc-af-3', topic: 'af', front: 'CHA2DS2-VASc items', back: 'CHF 1, HTN 1, Age >= 75 2, DM 1, Stroke/TIA/TE 2, Vascular disease 1, Age 65-74 1, Sex category (female) 1. Max 9.' },
+  { id: 'fc-af-4', topic: 'af', front: 'ACC/AHA 2023 OAC thresholds', back: 'Annual risk >= 2% (score >= 2 men, >= 3 women): recommended (1). 1 to < 2% (1 men, 2 women): reasonable (2a).' },
+  { id: 'fc-af-5', topic: 'af', front: 'CHA2DS2-VA (ESC 2024)', back: 'CHA2DS2-VASc without the sex point. >= 2: OAC recommended (I); 1: should be considered (IIa).' },
+  { id: 'fc-af-6', topic: 'af', front: 'HAS-BLED items', back: 'Uncontrolled HTN (SBP > 160); abnormal renal, liver (1 each); stroke; bleeding; labile INR; elderly > 65; drugs, alcohol (1 each). Max 9; >= 3 high risk: fix modifiable items.' },
+  { id: 'fc-af-7', topic: 'af', front: 'Apixaban AF dose reduction', back: '2.5 mg BID if >= 2 of: age >= 80 y, weight <= 60 kg, SCr >= 1.5 mg/dL. Otherwise 5 mg BID.' },
+  { id: 'fc-af-8', topic: 'af', front: 'Rivaroxaban and edoxaban by CrCl', back: 'Rivaroxaban: > 50 mL/min 20 mg, <= 50 15 mg daily with the evening meal. Edoxaban: 60 mg; 30 mg if CrCl 15-50; not if CrCl > 95.' },
+  { id: 'fc-af-9', topic: 'af', front: 'Dabigatran by CrCl', back: '> 30 mL/min 150 mg BID; 15-30 75 mg BID; < 15 or dialysis no dose. 30-50 with dronedarone or ketoconazole: 75 mg.' },
+  { id: 'fc-af-10', topic: 'af', front: 'Who gets warfarin, not a DOAC', back: 'Mechanical heart valve or moderate-severe mitral stenosis. Target INR 2.0-3.0 for AF.' },
+  { id: 'fc-af-11', topic: 'af', front: 'Cardioversion: 48 h vs 24 h', back: 'ACC/AHA 2023: >= 48 h or unknown needs 3 weeks of OAC or TEE. ESC 2024: early cardioversion only if known duration < 24 h. OAC >= 4 weeks after.' },
+  { id: 'fc-af-12', topic: 'af', front: 'Lenient rate control', back: 'Resting HR < 110 /min (RACE II noninferior to < 80); ESC 2024 IIa, stricter if symptoms persist.' },
+  { id: 'fc-af-13', topic: 'af', front: 'Device-detected AHRE and OAC (ACC/AHA 2023)', back: '>= 24 h with score >= 2: reasonable; 5 min-24 h with score >= 3: may be reasonable; < 5 min: no OAC.' },
+  { id: 'fc-af-14', topic: 'af', front: 'Ablation in HFrEF', back: 'Class 1 in appropriate patients (ACC/AHA 2023). CASTLE-AF: death or HF admission 28.5% vs 44.6%; CASTLE-HTx: 8% vs 30%.' },
+  { id: 'fc-af-15', topic: 'af', front: 'LAAO indication', back: 'CHA2DS2-VASc >= 2 with a nonreversible contraindication to long-term OAC: percutaneous LAAO reasonable (2a).' },
+];
+
+const C_AF: CaseFile[] = [
+  {
+    id: 'case-af-1', topic: 'af', title: 'Fast and irregular at 2 a.m.', setting: 'Emergency department, adult',
+    steps: [
+      {
+        prompt: 'A 74-year-old woman with hypertension and type 2 diabetes woke with palpitations 6 hours ago. She is alert, no chest pain, lungs clear. First step?',
+        data: [{ label: 'HR', value: '148 /min, irregularly irregular', flag: 'high' }, { label: 'BP', value: '132/84 mmHg' }, { label: 'ECG', value: 'AF, narrow QRS, no delta wave' }, { label: 'SpO2', value: '96%' }],
+        choices: [
+          { text: 'Assess stability, then rate control', correct: true, feedback: 'Right. No hypotension, altered mentation, shock, ischemic pain or acute HF: she is stable, so slow the rate and plan.' },
+          { text: 'Synchronized cardioversion at 200 J now', feedback: 'Immediate cardioversion is for instability. She is stable, and timing of elective cardioversion depends on duration and anticoagulation.' },
+          { text: 'Adenosine 6 mg to make the diagnosis', feedback: 'The ECG already shows AF; adenosine does not terminate AF and only causes transient block.' },
+        ],
+      },
+      {
+        prompt: 'Bedside echo: LVEF about 55%, no significant valve disease. Which IV agent fits?',
+        data: [{ label: 'LVEF', value: '55%' }],
+        choices: [
+          { text: 'Diltiazem 0.25 mg/kg over 2 min', correct: true, feedback: 'Right. With LVEF > 40%, a nondihydropyridine CCB or a beta-blocker is Class 1 for acute rate control. Metoprolol 2.5-5 mg over 2 min is equally valid.' },
+          { text: 'Amiodarone 150 mg over 10 min', feedback: 'IV amiodarone is kept for the critically ill or decompensated (2b), and it may cardiovert her before her anticoagulation plan is set.' },
+          { text: 'Digoxin 0.5 mg as the first drug', feedback: 'Digoxin is slow and second-line when beta-blockers or CCBs fail or are unsuitable.' },
+        ],
+      },
+      {
+        prompt: 'Her rate falls to 96 /min. She asks for cardioversion now. Duration is clearly 6 hours. What does each guideline allow?',
+        choices: [
+          { text: 'Neither allows cardioversion before 3 weeks of OAC', feedback: 'Too strict: the 3-week rule applies from 48 h (ACC/AHA) or 24 h (ESC 2024).' },
+          { text: 'Both allow it, with anticoagulation started', correct: true, feedback: 'Right. Six hours is under the ESC 24 h and ACC/AHA 48 h cut-offs. With CHA2DS2-VASc >= 2, start anticoagulation before cardioversion (ACC/AHA: imaging may be considered, 2b), and continue it for at least 4 weeks.' },
+          { text: 'Only after TEE, whatever the duration', feedback: 'TEE is the alternative to 3 weeks of anticoagulation when AF is longer or of unknown duration; it is not mandatory at 6 hours.' },
+        ],
+      },
+      {
+        prompt: 'Calculate her stroke risk. What does it mean for long-term anticoagulation once she is back in sinus rhythm?',
+        data: [{ label: 'Age', value: '74 y' }, { label: 'Hypertension, diabetes', value: 'yes' }, { label: 'Sex', value: 'female' }],
+        choices: [
+          { text: 'CHA2DS2-VASc 4: long-term OAC is recommended', correct: true, feedback: 'Right. Age 65-74 (1), HTN (1), DM (1), female (1) = 4; CHA2DS2-VA 3. Both guidelines recommend long-term OAC whatever the rhythm.' },
+          { text: 'Stop OAC after 4 weeks if she stays in sinus', feedback: 'Four weeks covers post-cardioversion stunning; the long-term decision follows the score, and paroxysmal AF carries the same risk.' },
+          { text: 'CHA2DS2-VASc 3: aspirin is enough', feedback: 'She scores 4 (the age 65-74 point and the sex point both count), and aspirin is not an alternative to anticoagulation.' },
+        ],
+      },
+      {
+        prompt: 'She weighs 72 kg, creatinine 1.1 mg/dL, no interacting drugs. Which apixaban dose?',
+        data: [{ label: 'Weight', value: '72 kg' }, { label: 'Creatinine', value: '1.1 mg/dL' }, { label: 'CrCl (Cockcroft-Gault)', value: 'about 51 mL/min' }],
+        choices: [
+          { text: '2.5 mg twice daily because she is over 70', feedback: 'Under-dosing: none of the three criteria (age >= 80, weight <= 60 kg, SCr >= 1.5) applies. ESC 2024 warns against reductions outside the label rules.' },
+          { text: '5 mg twice daily', correct: true, feedback: 'Right. Zero of three reduction criteria. CrCl is not an apixaban AF criterion.' },
+          { text: '2.5 mg twice daily because CrCl is below 60', feedback: 'CrCl is not part of the apixaban AF reduction rule; it matters for rivaroxaban, dabigatran and edoxaban.' },
+        ],
+      },
+    ],
+    takeaway: 'Stable AF: rate control matched to the LVEF, cardioversion timing by duration (ESC < 24 h, ACC/AHA < 48 h), long-term anticoagulation by the score, and DOAC dose by the label criteria only.',
+    src: ['rh-acc-af-2023', 'rh-esc-af-2024', 'rh-apixaban-label', 'rh-lip-2010'],
+  },
+  {
+    id: 'case-af-2', topic: 'af', title: 'A teenager, a wide QRS and an irregular rhythm', setting: 'Pediatric emergency department, adolescent',
+    steps: [
+      {
+        prompt: 'A 16-year-old boy who plays basketball collapsed briefly at practice and now has palpitations. What is the rhythm?',
+        data: [{ label: 'HR', value: '230-280 /min, irregularly irregular', flag: 'high' }, { label: 'QRS', value: 'wide, width varies beat to beat', flag: 'high' }, { label: 'BP', value: '104/62 mmHg' }, { label: 'Mental status', value: 'alert' }],
+        choices: [
+          { text: 'Pre-excited AF over an accessory pathway', correct: true, feedback: 'Right. Irregularly irregular, very fast and wide with changing QRS width: AF conducting down a manifest pathway, the substrate for sudden death in WPW.' },
+          { text: 'Polymorphic VT from a long QT', feedback: 'Torsades twists around the baseline after a long QT; here the rhythm is irregularly irregular with QRS width that varies with the degree of pre-excitation.' },
+          { text: 'AF with rate-related bundle branch block', feedback: 'Aberrancy gives a fixed bundle branch shape and rates rarely this high; varying width at 250+ /min points to a pathway.' },
+        ],
+      },
+      {
+        prompt: 'The nurse draws up IV diltiazem. What do you do?',
+        choices: [
+          { text: 'Give it slowly, 0.1 mg/kg', feedback: 'Any AV nodal blocker can speed pathway conduction and degenerate the rhythm into VF (3: Harm). The dose does not change that.' },
+          { text: 'Swap it for adenosine 0.1 mg/kg', feedback: 'Adenosine is also an AV nodal blocker and can precipitate VF in pre-excited AF.' },
+          { text: 'Stop it: no AV nodal blockers here', correct: true, feedback: 'Right. No adenosine, beta-blocker, diltiazem, verapamil, digoxin or IV amiodarone. Pads on.' },
+        ],
+      },
+      {
+        prompt: 'He stays alert with BP 100/60 mmHg. Which option?',
+        choices: [
+          { text: 'Procainamide or synchronized cardioversion', correct: true, feedback: 'Right. Procainamide slows pathway conduction; synchronized cardioversion under sedation is always safe and first if he deteriorates.' },
+          { text: 'IV amiodarone 5 mg/kg', feedback: 'IV amiodarone is listed as harmful in pre-excited AF (3: Harm) because its early effect can favor pathway conduction.' },
+          { text: 'Oral metoprolol and observe', feedback: 'A beta-blocker is an AV nodal blocker; observation leaves a rhythm that can become VF.' },
+        ],
+      },
+      {
+        prompt: 'After cardioversion the sinus ECG shows a short PR and a delta wave. Next?',
+        data: [{ label: 'PR', value: '90 ms', flag: 'low' }, { label: 'QRS', value: '120 ms with delta wave', flag: 'high' }],
+        choices: [
+          { text: 'Daily flecainide and return to sport', feedback: 'He has had pre-excited AF with syncope: the pathway itself must be assessed and treated, not suppressed.' },
+          { text: 'EP study and catheter ablation of the pathway', correct: true, feedback: 'Right. Pre-excited AF with a fast response marks a high-risk pathway (a shortest pre-excited RR <= 250 ms is the EP marker); ablation is curative.' },
+          { text: 'Long-term anticoagulation', feedback: 'He has no stroke risk factors (CHA2DS2-VASc 0). The danger here is sudden death, not stroke.' },
+        ],
+      },
+      {
+        prompt: 'His mother asks whether AF is common in teenagers. Best answer?',
+        choices: [
+          { text: 'Common; it is usually alcohol-related', feedback: 'AF is rare in adolescents with structurally normal hearts.' },
+          { text: 'Rare; look for a trigger such as WPW or SVT', correct: true, feedback: 'Right. In young patients with "lone" AF, an EP study found inducible AVNRT or AVRT in 39%, and ablating it prevented recurrence. Check thyroid function and look for structural disease too.' },
+          { text: 'Rare and always benign', feedback: 'He collapsed with pre-excited AF: in the young AF can signal a pathway that can cause sudden death.' },
+        ],
+      },
+    ],
+    takeaway: 'In a fast, irregular, wide rhythm with changing QRS width, think pre-excited AF: no AV nodal blockers or IV amiodarone; procainamide or cardioversion, then pathway ablation. AF in the young is rare and often has a treatable trigger.',
+    src: ['rh-aha-2025-als', 'rh-esc-svt-2019', 'rh-ceresnak-2013'],
+  },
+];
+
 /* ═══════════════════════════ assembly */
 export const DOMAIN: Domain = {
   sources: SOURCES,
-  topics: [TACHY, BRADY],
-  questions: [...Q_TACHY, ...Q_BRADY],
-  flashcards: [...F_TACHY, ...F_BRADY],
-  cases: [...C_TACHY, ...C_BRADY],
-  notConfirmed: [],
+  topics: [TACHY, BRADY, AF],
+  questions: [...Q_TACHY, ...Q_BRADY, ...Q_AF],
+  flashcards: [...F_TACHY, ...F_BRADY, ...F_AF],
+  cases: [...C_TACHY, ...C_BRADY, ...C_AF],
+  notConfirmed: [
+    'The 2023 ACC/AHA/ACCP/HRS AF guideline full text could be read only to section 6.1 plus individual recommendation tables; device-detected AF thresholds, lifestyle targets and the stage lists come from the ACC key-perspectives page and a Cleveland Clinic Journal of Medicine review.',
+    'The 2023 ACC/AHA numeric heart-rate target for long-term rate control (section 7.1) was not read; the rate target shown is ESC 2024 (< 110 /min, IIa) and RACE II.',
+    'The ESC 2024 AF guideline was read in partial copies (recommendation tables and figures 3-8); its 4-week post-cardioversion anticoagulation wording was not read, so the 4-week rule is cited from ACC/AHA 2023.',
+    'Olesen 2012 stroke rates and the Lip 2010 derivation were read as abstracts; HAS-BLED bleeding rates by score come from a secondary table of the Pisters 2010 derivation.',
+    'The AF mechanism summary (pulmonary vein triggers, atrial remodeling) is standard teaching cited to the 2023 guideline background sections, not a numbered recommendation.',
+    'The rate change shown by the AF rate simulator for each drug is an illustrative teaching model, not trial data.',
+    'Pediatric AF statements rest on two PubMed abstracts (a 2013 multicenter series of 18 patients and a 2021 case review); no pediatric AF guideline was found.',
+    'Brugada 1991 steps 3-4 and Vereckei 2008 were read as abstracts; step details come from the published figures.',
+    'The revised NBG pacing code was read as an abstract; letters of positions I-III come from the code table.',
+    'Pediatric tachycardia doses were read in the American Red Cross algorithm aligned with the 2025 guidelines because the AHA PALS tachycardia page could not be opened.',
+    'A magnesium sulfate dose for torsades is not given because the 2025 AHA text read states no dose.',
+    'The 2018 bradycardia guideline was read through the ACC Guidelines Made Simple tool, not the full text.',
+  ],
 };

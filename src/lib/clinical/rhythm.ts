@@ -777,7 +777,7 @@ export function doacDose(i: DoacIn): DoacOut {
       let low: boolean;
       if (i.dialysis) {
         low = fin(i.age) >= 80 || fin(i.weightKg) <= 60;
-        why.push('ESRD on hemodialysis: label gives 5 mg twice daily, 2.5 mg if age >= 80 y or weight <= 60 kg (dialysis patients were not in the AF trials).');
+        why.push('ESRD on hemodialysis: the usual rule applies and the creatinine criterion is already met, so age >= 80 y or weight <= 60 kg gives 2.5 mg twice daily (dialysis patients were not in ARISTOTLE; outcome effect unknown).');
       } else {
         low = crit.length >= 2;
         why.push(crit.length ? `Criteria met: ${crit.join(', ')} (${crit.length} of 3; 2 needed to reduce).` : 'None of the 3 reduction criteria met.');
@@ -828,16 +828,67 @@ export function wenckebachRR(pp: number, prs: number[]) {
 }
 
 /* ───────────── AF rate simulation (illustrative) */
-export type RateDrug = 'none' | 'betablocker' | 'diltiazem' | 'digoxin' | 'amiodarone' | 'combo';
-/** Illustrative mean ventricular rate after a drug from a baseline; with pre-excitation, AV nodal blockade speeds pathway conduction. */
+export type RateDrug = 'none' | 'betablocker' | 'diltiazem' | 'digoxin' | 'amiodarone' | 'combo' | 'procainamide';
+/** Illustrative mean ventricular rate after a drug from a baseline (not trial data: a teaching model of direction and rough size).
+ *  With pre-excitation, AV nodal blockade removes concealed conduction into the node and lets more impulses use the pathway, so the rate rises;
+ *  procainamide slows pathway conduction, so it falls. */
 export function afResponse(baseline: number, drug: RateDrug, preexcited: boolean) {
   const b = clamp(fin(baseline, 140), 60, 220);
   if (preexcited) {
+    if (drug === 'procainamide') return { rate: Math.max(110, Math.round(b * 0.72)), wide: true };
     const up = drug === 'none' ? 0 : drug === 'amiodarone' ? 25 : 45;
     return { rate: Math.min(300, b + up), wide: true };
   }
-  const f: Record<RateDrug, number> = { none: 1, betablocker: 0.7, diltiazem: 0.68, digoxin: 0.85, amiodarone: 0.78, combo: 0.6 };
+  const f: Record<RateDrug, number> = { none: 1, betablocker: 0.7, diltiazem: 0.68, digoxin: 0.85, amiodarone: 0.78, combo: 0.6, procainamide: 1 };
   return { rate: Math.max(55, Math.round(b * f[drug])), wide: false };
+}
+
+/* ───────────── what each guideline says at a stroke score */
+export type Tone4 = 'ok' | 'warn' | 'stop' | 'info';
+export interface OacAdvice { cls: string; text: string; tone: Tone4; level: 0 | 1 | 2 }
+/** 2023 ACC/AHA/ACCP/HRS: annual risk >= 2%/y, i.e. CHA2DS2-VASc >= 2 (men) or >= 3 (women): OAC recommended (1, A);
+ *  1 to < 2%/y, i.e. score 1 (men) or 2 (women): OAC reasonable (2a, A); below that: low risk, no OAC for stroke prevention. level 2/1/0. */
+export function accAhaOac(vascIn: number, female: boolean): OacAdvice {
+  const v = clamp(Math.round(fin(vascIn, 0)), 0, 9);
+  const male = female ? v - 1 : v; // the sex point alone does not raise risk
+  if (male >= 2) return { cls: '1', level: 2, tone: 'stop', text: `Annual risk about >= 2%/y (score ${v}${female ? ', woman' : ', man'}): anticoagulation recommended; a DOAC over warfarin.` };
+  if (male === 1) return { cls: '2a', level: 1, tone: 'warn', text: `Annual risk about 1 to < 2%/y (score ${v}${female ? ', woman' : ', man'}): anticoagulation is reasonable; decide together, using risk modifiers (AF burden, obesity, kidney function).` };
+  return { cls: 'none', level: 0, tone: 'ok', text: `Low risk (score ${v}${female ? ', woman: the sex point alone' : ', man'}): no anticoagulation for stroke prevention; reassess the score at least yearly.` };
+}
+/** ESC 2024 CHA2DS2-VA (no sex point): >= 2 OAC recommended (I); 1 OAC should be considered (IIa); 0 none. */
+export function escOac(vaIn: number): OacAdvice {
+  const v = clamp(Math.round(fin(vaIn, 0)), 0, 8);
+  if (v >= 2) return { cls: 'I', level: 2, tone: 'stop', text: `CHA2DS2-VA ${v}: oral anticoagulation recommended (DOAC unless mechanical valve or moderate-severe mitral stenosis).` };
+  if (v === 1) return { cls: 'IIa', level: 1, tone: 'warn', text: 'CHA2DS2-VA 1: oral anticoagulation should be considered.' };
+  return { cls: 'none', level: 0, tone: 'ok', text: 'CHA2DS2-VA 0: no anticoagulation for stroke prevention; reassess as risk factors appear.' };
+}
+/** Stroke/thromboembolism per 100 person-years without OAC (Olesen 2012), NaN where the cited table gives no value. */
+export const strokeRate = (score: number) => OLESEN_RATE[clamp(Math.round(fin(score, 0)), 0, 9)] ?? NaN;
+/** Major bleeding %/y by HAS-BLED (Pisters 2010); scores >= 5 share the last band. */
+export const bleedRate = (score: number) => HASBLED_RATE[clamp(Math.round(fin(score, 0)), 0, 5)];
+
+/* ───────────── cardioversion timing */
+export type DurBand = 'lt12' | '12to24' | '24to48' | 'ge48';
+export const DUR_LABEL: Record<DurBand, string> = { lt12: '< 12 h', '12to24': '12-24 h', '24to48': '24-48 h', ge48: '>= 48 h or unknown' };
+export interface CvOut { accEarly: boolean; escEarly: boolean; acc: string; esc: string; after: string }
+/** Elective cardioversion timing. ACC/AHA 2023: >= 48 h (or unknown) needs 3 weeks of uninterrupted therapeutic OAC or imaging that excludes thrombus;
+ *  < 48 h with CHA2DS2-VASc >= 2: imaging may be considered (2b); score 0-1 and < 12 h: benefit of imaging or pericardioversion OAC uncertain (2b).
+ *  ESC 2024: early cardioversion without 3 weeks of OAC or TEE only when known duration < 24 h. Both: OAC >= 4 weeks after, then by stroke risk. */
+export function cvTiming(dur: DurBand, vasc: number, onOac3wk: boolean): CvOut {
+  const v = clamp(Math.round(fin(vasc, 0)), 0, 9);
+  const accEarly = dur !== 'ge48' || onOac3wk;
+  const escEarly = dur === 'lt12' || dur === '12to24' || onOac3wk;
+  const prep = 'needs 3 weeks of uninterrupted therapeutic anticoagulation first, or imaging (TEE) that excludes left atrial thrombus';
+  const acc = onOac3wk ? 'Already on >= 3 weeks of uninterrupted therapeutic anticoagulation: cardioversion can proceed.'
+    : dur === 'ge48' ? `Duration >= 48 h or unknown: ${prep}.`
+      : v >= 2 ? 'Under 48 h with CHA2DS2-VASc >= 2: start anticoagulation and cardiovert; pre-cardioversion imaging may be considered (2b).'
+        : dur === 'lt12' ? 'Under 12 h with CHA2DS2-VASc 0-1: the benefit of imaging or of peri-cardioversion anticoagulation is uncertain (2b).'
+          : 'Under 48 h with CHA2DS2-VASc 0-1: start anticoagulation and cardiovert.';
+  const esc = onOac3wk ? 'On >= 3 weeks of therapeutic anticoagulation: cardioversion can proceed.'
+    : escEarly ? 'Known duration < 24 h: early cardioversion with anticoagulation started (DOAC preferred).'
+      : `Duration >= 24 h (the ESC 2024 cut-off) or unknown: ${prep}, or wait-and-see for spontaneous conversion.`;
+  const after = 'After cardioversion: anticoagulation without interruption for at least 4 weeks (left atrial stunning), then long-term by the stroke score, not by the rhythm.';
+  return { accEarly, escEarly, acc, esc, after };
 }
 
 /* ───────────── self-tests (hand-worked) */
@@ -846,6 +897,10 @@ const t2 = cha2ds2va({ chf: false, htn: true, age: 72, dm: true, stroke: false, 
 const t3 = hasBled({ htn: true, renal: false, liver: false, stroke: true, bleeding: false, labileInr: false, elderly: true, drugs: true, alcohol: false });
 const t4 = doacDose({ drug: 'apixaban', age: 82, weightKg: 58, scr: 1.1, female: true, dialysis: false, pgpCyp3a4Strong: false, dronedaroneOrKeto: false });
 const t5 = wenckebachRR(800, [200, 300, 350]);
+const t7 = doacDose({ drug: 'edoxaban', age: 40, weightKg: 90, scr: 0.7, female: false, dialysis: false, pgpCyp3a4Strong: false, dronedaroneOrKeto: false });
+const t8 = doacDose({ drug: 'rivaroxaban', age: 78, weightKg: 55, scr: 1.3, female: true, dialysis: false, pgpCyp3a4Strong: false, dronedaroneOrKeto: false });
+const t9 = doacDose({ drug: 'dabigatran', age: 85, weightKg: 60, scr: 1.8, female: false, dialysis: false, pgpCyp3a4Strong: false, dronedaroneOrKeto: false });
+const t10 = doacDose({ drug: 'apixaban', age: 70, weightKg: 80, scr: 1.0, female: false, dialysis: false, pgpCyp3a4Strong: true, dronedaroneOrKeto: false });
 const t6 = cha2ds2vasc({ chf: true, htn: true, age: 80, dm: true, stroke: true, vascular: true, female: true });
 
 export const TESTS: SelfTest[] = [
@@ -868,4 +923,19 @@ export const TESTS: SelfTest[] = [
   ['Wenckebach pause = 1450 ms (< 2 PP)', t5.pause, 1450, 0],
   // PR k=2 with pr0 180 and first increment 100: 180 + 200 x (1 - 0.25) = 330
   ['Wenckebach PR of 3rd beat = 330 ms', wenckebachPR(180, 100, 2), 330, 0],
+  // ACC/AHA 2023: woman with score 2 = 1 non-sex point = 1 to <2%/y band -> 2a (level 1); man with score 2 -> level 2
+  ['ACC/AHA 2023: woman, CHA2DS2-VASc 2 -> OAC reasonable (level 1)', accAhaOac(2, true).level, 1, 0],
+  ['ACC/AHA 2023: man, CHA2DS2-VASc 2 -> OAC recommended (level 2)', accAhaOac(2, false).level, 2, 0],
+  ['ESC 2024: CHA2DS2-VA 1 -> OAC should be considered (level 1)', escOac(1).level, 1, 0],
+  // (140 - 40) x 90 / (72 x 0.7) = 9000 / 50.4 = 178.6 > 95 -> do not use (0 mg)
+  ['Edoxaban: CrCl 178.6 mL/min > 95 -> do not use', t7.crcl > 95 && t7.tone === 'stop' ? 0 : 60, 0, 0],
+  // (140 - 78) x 55 x 0.85 / (72 x 1.3) = 2898.5 / 93.6 = 30.97 -> 15 mg
+  ['Rivaroxaban: woman 78 y, 55 kg, SCr 1.3 (CrCl 31) -> 15 mg', t8.dose.startsWith('15') ? 15 : 20, 15, 0],
+  // (140 - 85) x 60 / (72 x 1.8) = 3300 / 129.6 = 25.46 -> 75 mg BID
+  ['Dabigatran: CrCl 25.5 mL/min -> 75 mg BID', t9.dose.startsWith('75') ? 75 : 150, 75, 0],
+  // 5 mg with combined strong CYP3A4 + P-gp inhibitor -> 50% = 2.5 mg
+  ['Apixaban 5 mg + strong CYP3A4/P-gp inhibitor -> 2.5 mg BID', t10.dose.startsWith('2.5') ? 2.5 : 5, 2.5, 0],
+  ['Cardioversion: 36 h, no prior OAC -> ACC/AHA early yes (1), ESC 2024 early no (0)', (cvTiming('24to48', 1, false).accEarly ? 1 : 0) * 10 + (cvTiming('24to48', 1, false).escEarly ? 1 : 0), 10, 0],
+  ['HAS-BLED 3 -> 3.74 major bleeds per 100 patient-years', bleedRate(3), 3.74, 0],
+  ['AF rate model: beta-blocker from 140 /min -> 98 /min', afResponse(140, 'betablocker', false).rate, 98, 0],
 ];
