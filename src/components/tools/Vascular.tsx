@@ -427,10 +427,10 @@ function DissectionTool() {
           <circle cx={4} cy={16} r={0} />
         </svg>
         <div className="space-y-2">
-          <Slider label={`Entry tear zone: ${ZONE_NAMES[entry]}`} value={entry} min={0} max={11} onChange={setEntry} />
+          <Slider label={`Entry tear zone: ${ZONE_NAMES[entry]}`} value={entry} min={0} max={11} onChange={(v) => setEntry(Math.round(Math.min(11, Math.max(0, v))))} />
           <Toggle label="Entry tear not identified" on={unk} onChange={setUnk} />
-          <Slider label={`Proximal extent: zone ${prox}`} value={prox} min={0} max={11} onChange={setProx} />
-          <Slider label={`Distal extent: zone ${dist}`} value={dist} min={0} max={11} onChange={setDist} />
+          <Slider label={`Proximal extent: zone ${prox}`} value={prox} min={0} max={11} onChange={(v) => setProx(Math.round(Math.min(11, Math.max(0, v))))} />
+          <Slider label={`Distal extent: zone ${dist}`} value={dist} min={0} max={11} onChange={(v) => setDist(Math.round(Math.min(11, Math.max(0, v))))} />
           <Toggle label="Malperfusion (branch occlusion, ischemia)" on={mal} onChange={setMal} />
         </div>
       </div>
